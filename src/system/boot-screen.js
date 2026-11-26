@@ -219,7 +219,7 @@ function promptToContinue() {
             return;
         }
 
-        let countdown = 10;
+        let countdown = 3;
         const renderPrompt = () => {
             term.write(`\r\x1b[2KPress any key to continue... ${countdown}`);
         };

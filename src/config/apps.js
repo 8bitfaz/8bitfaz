@@ -138,23 +138,6 @@ const systemApps = [
     ],
   },
   {
-    id: "network-neighborhood",
-    title: "Network Neighborhood",
-    description: "Browse network resources.",
-    get icon() {
-      return getIcon("networkNeighborhood");
-    },
-    action: {
-      type: "function",
-      handler: () => {
-        window.System.launchApp("explorer", {
-          filePath: "/Network Neighborhood",
-          windowId: "network-neighborhood",
-        });
-      },
-    },
-  },
-  {
     id: "my-documents",
     title: "My Documents",
     description: "A common repository for documents.",

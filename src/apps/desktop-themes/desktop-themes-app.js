@@ -629,15 +629,11 @@ export class DesktopThemesApp extends Application {
     const computerIcon = this.previewContainer.querySelector(
       '[data-icon="my-computer"] img',
     );
-    const networkIcon = this.previewContainer.querySelector(
-      '[data-icon="network"] img',
-    );
     const recycleBinIcon = this.previewContainer.querySelector(
       '[data-icon="recycle-bin"] img',
     );
 
     if (computerIcon) computerIcon.src = getIconPath("myComputer");
-    if (networkIcon) networkIcon.src = getIconPath("networkNeighborhood");
     if (recycleBinIcon) recycleBinIcon.src = getIconPath("recycleBinEmpty");
   }
 
@@ -673,11 +669,9 @@ export class DesktopThemesApp extends Application {
       // Update preview icons if present in theme
       if (theme.icons) {
         const computerIcon = this.previewContainer.querySelector('[data-icon="my-computer"] img');
-        const networkIcon = this.previewContainer.querySelector('[data-icon="network"] img');
         const recycleBinIcon = this.previewContainer.querySelector('[data-icon="recycle-bin"] img');
 
         if (computerIcon && theme.icons.myComputer) computerIcon.src = await getZenFSFileUrl(theme.icons.myComputer);
-        if (networkIcon && theme.icons.networkNeighborhood) networkIcon.src = await getZenFSFileUrl(theme.icons.networkNeighborhood);
         if (recycleBinIcon && theme.icons.recycleBinEmpty) recycleBinIcon.src = await getZenFSFileUrl(theme.icons.recycleBinEmpty);
       } else {
         this.updatePreviewIcons(theme.iconScheme);

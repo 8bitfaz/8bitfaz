@@ -10,7 +10,6 @@ export function sortFileInfos(fileInfos, sortBy, path, order = []) {
     "My Computer",
     "My Documents",
     "Internet Explorer",
-    "Network Neighborhood",
     "Recycle Bin",
   ];
 
@@ -37,6 +36,11 @@ export function sortFileInfos(fileInfos, sortBy, path, order = []) {
       const isDriveB = b.name.match(/^[A-Z]:$/i);
       if (isDriveA && !isDriveB) return -1;
       if (!isDriveA && isDriveB) return 1;
+      // Faz's brand drives: Food I Can't Read first, 8bitfaz second.
+      const brandOrder = ["Food I Can't Read (D:)", "8bitfaz (E:)"],
+        brandA = brandOrder.indexOf(a.name),
+        brandB = brandOrder.indexOf(b.name);
+      if (brandA !== -1 && brandB !== -1) return brandA - brandB;
     }
 
     // Use order if provided

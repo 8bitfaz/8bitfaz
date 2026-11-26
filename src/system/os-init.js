@@ -1,4 +1,4 @@
-import splashBg from "../assets/img/splash.png";
+import splashBg from "../assets/img/splash.jpg";
 import { initDesktop } from "../shell/desktop/desktop.js";
 import { getItem, LOCAL_STORAGE_KEYS } from "./local-storage.js";
 import { registerCustomApp } from "./custom-app-manager.js";
@@ -137,6 +137,10 @@ export async function initializeOS() {
       document.getElementById("screen").classList.remove("boot-mode");
       playSound("WindowsLogon");
       document.dispatchEvent(new CustomEvent("desktop-ready-to-launch-apps"));
+      // Faz: the About window is the first thing a visitor sees — who he
+      // is, his photo, and his reels. (about-faz is a singleton, so this
+      // is safe even if hideBootAndSplash runs twice.)
+      launchApp("about-faz");
     }
 
     async function handleBootCompletion() {
@@ -165,7 +169,7 @@ export async function initializeOS() {
     await executeBootStep(async () => {
       let logElement = startBootProcessStep("Detecting mouse...");
       try {
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await new Promise((resolve) => setTimeout(resolve, 100));
         const hasMouse = window.matchMedia("(any-pointer: fine)").matches;
         finalizeBootProcessStep(logElement, hasMouse ? "OK" : "FAILED");
       } catch (e) {
@@ -176,7 +180,7 @@ export async function initializeOS() {
     await executeBootStep(async () => {
       let logElement = startBootProcessStep("Detecting touch support...");
       try {
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await new Promise((resolve) => setTimeout(resolve, 100));
         const hasTouch =
           window.matchMedia("(any-pointer: coarse)").matches ||
           navigator.maxTouchPoints > 0;
@@ -189,7 +193,7 @@ export async function initializeOS() {
     await executeBootStep(async () => {
       let logElement = startBootProcessStep("Connecting to network...");
       try {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+        await new Promise((resolve) => setTimeout(resolve, 200));
         finalizeBootProcessStep(logElement, navigator.onLine ? "OK" : "FAILED");
       } catch (e) {
         finalizeBootProcessStep(logElement, "FAILED", e);
@@ -240,43 +244,20 @@ export async function initializeOS() {
       }
     });
 
-    const createAssetLogCallbacks = (logElement, baseMessage) => {
-      const onAssetLogStart = (name) => {
-        if (logElement && logElement.firstChild) {
-          logElement.firstChild.nodeValue = `${baseMessage} ${name}...`;
-        }
-        return logElement;
-      };
-
-      const onAssetLogFinish = (logEl, status) => {
-        if (status === "FAILED") {
-          if (logElement && logElement.firstChild) {
-            logElement.firstChild.nodeValue += " (FAILED)";
-          }
-        }
-      };
-
-      return { onAssetStart: onAssetLogStart, onAssetFinish: onAssetLogFinish };
-    };
-
     await executeBootStep(async () => {
       const baseMsg = "Preloading default theme assets...";
       let logElement = startBootProcessStep(baseMsg);
-      const { onAssetStart, onAssetFinish } = createAssetLogCallbacks(
-        logElement,
-        baseMsg,
+
+      // Warm the theme cache in the background — the desktop must not
+      // wait for every sound file to download before it appears.
+      // Sounds still play on demand; this only pre-fills the cache.
+      preloadThemeAssets("default").catch((e) =>
+        console.warn("Background theme preload failed:", e),
       );
-
-      try {
-        await preloadThemeAssets("default", onAssetStart, onAssetFinish);
-
-        if (logElement && logElement.firstChild) {
-          logElement.firstChild.nodeValue = baseMsg;
-        }
-        finalizeBootProcessStep(logElement, "OK");
-      } catch (e) {
-        finalizeBootProcessStep(logElement, "FAILED", e);
+      if (logElement && logElement.firstChild) {
+        logElement.firstChild.nodeValue = baseMsg;
       }
+      finalizeBootProcessStep(logElement, "OK");
     });
 
     await executeBootStep(async () => {
@@ -284,21 +265,14 @@ export async function initializeOS() {
       if (currentTheme !== "default") {
         const baseMsg = `Preloading ${currentTheme} theme assets...`;
         let logElement = startBootProcessStep(baseMsg);
-        const { onAssetStart, onAssetFinish } = createAssetLogCallbacks(
-          logElement,
-          baseMsg,
+
+        preloadThemeAssets(currentTheme).catch((e) =>
+          console.warn("Background theme preload failed:", e),
         );
-
-        try {
-          await preloadThemeAssets(currentTheme, onAssetStart, onAssetFinish);
-
-          if (logElement && logElement.firstChild) {
-            logElement.firstChild.nodeValue = baseMsg;
-          }
-          finalizeBootProcessStep(logElement, "OK");
-        } catch (e) {
-          finalizeBootProcessStep(logElement, "FAILED", e);
+        if (logElement && logElement.firstChild) {
+          logElement.firstChild.nodeValue = baseMsg;
         }
+        finalizeBootProcessStep(logElement, "OK");
       }
     });
 

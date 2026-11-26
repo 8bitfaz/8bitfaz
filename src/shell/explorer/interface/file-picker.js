@@ -484,8 +484,6 @@ export class FilePicker {
               "recycle",
               await RecycleBinManager.isEmpty("/Recycle Bin"),
             );
-          else if (vItem.name === "Network Neighborhood")
-            iconObj = await getThemedIconObj("network");
         }
         if (!iconObj) iconObj = ICONS.folder;
         addItem(vItem.name, vPath, iconObj, 1);

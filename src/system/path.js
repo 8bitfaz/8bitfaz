@@ -52,7 +52,6 @@ export function convertWindowsPathToInternal(windowsPath) {
 
   // Cleanup common virtual names to their ZenFS equivalents
   if (p.toLowerCase() === "/recycle bin") return "/Recycle Bin";
-  if (p.toLowerCase() === "/network neighborhood") return "/Network Neighborhood";
   if (p.toLowerCase() === "/control panel") return "/Control Panel";
 
   return p;

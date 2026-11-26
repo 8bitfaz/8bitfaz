@@ -104,24 +104,21 @@ export async function initFileSystem(onProgress) {
       { name: "Winamp.lnk.json", appId: "webamp" },
       { name: "Desktop Themes.lnk.json", appId: "desktop-themes" },
       { name: "Notepad.lnk.json", appId: "notepad" },
+      { name: "Paint.lnk.json", appId: "paint" },
       { name: "About 8bitfaz.lnk.json", appId: "about-faz" },
       { name: "Videos.lnk.json", appId: "videos" },
+      // Faz's email, front and centre on the desktop.
+      { name: "Contact Faz.lnk.json", url: "mailto:hello@8bitfaz.com" },
     ];
 
     for (const shortcut of defaultShortcuts) {
       const lnkPath = `/C:/WINDOWS/Desktop/${shortcut.name}`;
       if (!(await existsAsync(lnkPath))) {
-        await fs.promises.writeFile(
-          lnkPath,
-          JSON.stringify(
-            {
-              type: "shortcut",
-              appId: shortcut.appId,
-            },
-            null,
-            2,
-          ),
-        );
+        const data =
+          shortcut.appId !== undefined
+            ? { type: "shortcut", appId: shortcut.appId }
+            : { type: "shortcut", url: shortcut.url };
+        await fs.promises.writeFile(lnkPath, JSON.stringify(data, null, 2));
       }
     }
 

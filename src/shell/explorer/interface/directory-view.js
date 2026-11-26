@@ -48,10 +48,6 @@ export class DirectoryView {
       icon = ICONS.disketteDrive;
     }
 
-    if (path === "/Network Neighborhood" || path === "/Desktop/Network Neighborhood") {
-      icon = await getThemedIconObj("network");
-    }
-
     if (RecycleBinManager.isRecycleBinPath(path)) {
       const isEmpty = await RecycleBinManager.isEmpty(path);
       icon = await getThemedIconObj("recycle", isEmpty);
@@ -79,6 +75,12 @@ export class DirectoryView {
     let rawFiles = await ShellManager.readdir(path);
 
     rawFiles = rawFiles.filter((f) => f !== ".zen_layout.json");
+    // My Computer shows Faz's two brand drives only — the raw floppy /
+    // hard-disk / CD-ROM mount points stay reachable by typing their
+    // paths, but they are not listed here.
+    if (path === "/") {
+      rawFiles = rawFiles.filter((f) => !/^[A-Z]:$/i.test(f));
+    }
     if (RecycleBinManager.isRecycleBinPath(path)) {
       rawFiles = rawFiles.filter((f) => f !== ".metadata.json");
     }

@@ -33,9 +33,6 @@ export async function getThemedIconObj(specialType, isEmpty = true) {
       case "recycle":
         iconPath = isEmpty ? activeTheme.icons.recycleBinEmpty : activeTheme.icons.recycleBinFull;
         break;
-      case "network":
-        iconPath = activeTheme.icons.networkNeighborhood;
-        break;
       case "documents":
         iconPath = activeTheme.icons.myDocuments;
         break;
@@ -63,8 +60,6 @@ export async function getThemedIconObj(specialType, isEmpty = true) {
       return isEmpty
         ? scheme.getIconObj("recycleBinEmpty") || ICONS.recycleBinEmpty
         : scheme.getIconObj("recycleBinFull") || ICONS.recycleBinFull;
-    case "network":
-      return scheme.getIconObj("networkNeighborhood") || ICONS.networkNeighborhood;
     case "documents":
       return scheme.getIconObj("myDocuments") || ICONS.folder;
     default:
@@ -167,7 +162,10 @@ export async function renderFileIcon(fileName, fullPath, isDir, options = {}) {
       if (data.type === "shortcut") {
         if (data.url) {
           // Internet shortcut: show the web link icon.
-          iconObj = ICONS.htmlFile;
+          // Email shortcuts get the envelope icon.
+          iconObj = data.url.startsWith("mailto:")
+            ? ICONS.mail
+            : ICONS.htmlFile;
         } else if (data.appId) {
           const app = apps.find((a) => a.id === data.appId);
           if (app) {
@@ -199,13 +197,6 @@ export async function renderFileIcon(fileName, fullPath, isDir, options = {}) {
   // Special handling for My Computer (root or desktop icon)
   if (fullPath === "/" || fullPath === "/Desktop/My Computer") {
     iconObj = await getThemedIconObj("computer");
-  }
-  // Special handling for Network Neighborhood
-  else if (
-    fullPath === "/Network Neighborhood" ||
-    fullPath === "/Desktop/Network Neighborhood"
-  ) {
-    iconObj = await getThemedIconObj("network");
   }
   // Special handling for My Documents
   else if (fullPath === "/Desktop/My Documents") {

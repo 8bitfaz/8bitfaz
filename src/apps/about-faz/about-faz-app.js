@@ -1,6 +1,12 @@
 import { Application } from '../../system/application.js';
 import { ICONS } from '../../config/icons.js';
 import profilePhoto from '../../assets/8bitfaz-profile.jpg';
+import {
+    REELS_8BITFAZ,
+    REELS_FICR,
+    reelBlock,
+    loadInstagramEmbeds,
+} from '../../shared/utils/instagram-embed.js';
 
 const aboutContent = `
   <div class="faz-about" style="padding: 12px; overflow-y: auto; height: 100%; box-sizing: border-box;">
@@ -29,6 +35,12 @@ const aboutContent = `
     <h4 style="margin: 10px 0 4px;">&#128269; Weird Things on the Internet</h4>
     <p style="margin: 0 0 6px;">A guided tour through the internet&rsquo;s attic. Strange websites, odd tools, and delightful nonsense.</p>
     <p style="margin: 0;"><a href="https://instagram.com/8bitfaz" target="_blank" rel="noopener">&gt; Episodes</a></p>
+    <hr />
+    <h4 style="margin: 10px 0 4px;">&#9654; Watch the reels</h4>
+    <h5 style="margin: 8px 0 2px;">@8bitfaz</h5>
+    ${REELS_8BITFAZ.map(reelBlock).join("")}
+    <h5 style="margin: 12px 0 2px;">@food.i.cant.read</h5>
+    ${REELS_FICR.map(reelBlock).join("")}
     <div style="display: flex; margin-top: 12px; border-top: 1px solid #808080; padding-top: 4px; font-size: 11px;">
       <span style="flex: 1; padding: 0 6px;">8bitfaz</span>
       <span style="flex: 1; padding: 0 6px;">est. 2026</span>
@@ -43,8 +55,8 @@ export class AboutFazApp extends Application {
         title: "About 8bitfaz",
         description: "All about Faz — digital producer, illustrator, comedian.",
         icon: ICONS.about, category: "",
-        width: 560,
-        height: 470,
+        width: 640,
+        height: 560,
         resizable: true,
         isSingleton: true,
         tips: [
@@ -83,5 +95,8 @@ export class AboutFazApp extends Application {
                 window.System.launchApp(btn.getAttribute('data-app'));
             });
         });
+
+        // Render the reels in this window too.
+        loadInstagramEmbeds();
     }
 }

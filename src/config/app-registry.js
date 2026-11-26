@@ -25,8 +25,8 @@ export const appRegistry = {
         title: "About 8bitfaz",
         description: "All about Faz — digital producer, illustrator, comedian.",
         icon: ICONS.about, category: "",
-        width: 560,
-        height: 470,
+        width: 640,
+        height: 560,
         resizable: true,
         isSingleton: true,
         tips: [
@@ -306,8 +306,8 @@ export const appRegistry = {
         title: "Videos",
         description: "Faz's latest reels from @8bitfaz and @food.i.cant.read.",
         icon: ICONS.mediaPlayer, category: "",
-        width: 600,
-        height: 540,
+        width: 680,
+        height: 620,
         resizable: true,
         isSingleton: true,
         tips: [

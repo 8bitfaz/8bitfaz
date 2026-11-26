@@ -68,6 +68,20 @@ export default defineConfig({
       },
       workbox: {
         maximumFileSizeToCacheInBytes: 15 * 1024 * 1024, // 15MB
+        // Don't precache heavy stuff that only loads when its app opens —
+        // it would slow the first visit for nothing. These files are still
+        // fetched on demand when the app is opened.
+        globIgnores: [
+          // Space Cadet Pinball (4.4MB wasm + data + js)
+          "games/pinball/**",
+          "assets/pinball-app-*.js",
+          // Paint's libraries (firebase, palettes, etc.)
+          "apps/paint/lib/**",
+          // Pipes screensaver 3D library
+          "pipes/lib/**",
+          // Winamp player chunk (loaded when Winamp opens)
+          "assets/webamp-app-*.js",
+        ],
       },
     }),
   ],

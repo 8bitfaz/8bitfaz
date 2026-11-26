@@ -31,12 +31,6 @@ export class DesktopExtension {
         target: "launch:internet-explorer",
       },
       {
-        name: "Network Neighborhood",
-        icon: ICONS.networkNeighborhood,
-        target: "/Network Neighborhood",
-        isDirectory: true,
-      },
-      {
         name: "Recycle Bin",
         icon: ICONS.recycleBinEmpty,
         target: "/Recycle Bin",
@@ -129,10 +123,14 @@ export class DesktopExtension {
     if (name === "Food I Can't Read") {
       return ICONS.ficrLogo;
     }
+    // Faz's 8bitfaz folder uses his face as its icon.
+    if (name === "8bitfaz") {
+      return ICONS.fazFace;
+    }
     const item = this.virtualItems.find((i) => i.name === name);
     if (item) {
       // Return null for themed items to allow FileIconRenderer's dynamic icon logic to take over
-      if (["Recycle Bin", "My Computer", "Network Neighborhood"].includes(name)) return null;
+      if (["Recycle Bin", "My Computer"].includes(name)) return null;
       return item.icon;
     }
 

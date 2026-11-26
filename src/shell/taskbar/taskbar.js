@@ -136,11 +136,25 @@ class Taskbar {
                alt="Instagram" loading="lazy">
         </button>
         <button class="taskbar-icon lightweight"
-                title="GitHub Profile"
-                aria-label="Open GitHub Profile"
-                data-url="https://www.github.com/8bitfaz">
-          <img src="https://www.google.com/s2/favicons?domain=github.com"
-               alt="GitHub" loading="lazy">
+                title="TikTok — @8bitfaz"
+                aria-label="Open TikTok"
+                data-url="https://www.tiktok.com/@8bitfaz">
+          <img src="https://www.google.com/s2/favicons?domain=tiktok.com"
+               alt="TikTok" loading="lazy">
+        </button>
+        <button class="taskbar-icon lightweight"
+                title="Email Faz — hello@8bitfaz.com"
+                aria-label="Email Faz"
+                data-url="mailto:hello@8bitfaz.com">
+          <img src="${ICONS.mail[16]}"
+               alt="Email" loading="lazy">
+        </button>
+        <button class="taskbar-icon lightweight"
+                title="Food I Can't Read on Facebook"
+                aria-label="Open Food I Can't Read on Facebook"
+                data-url="https://www.facebook.com/people/Food-I-Cant-Read/61585289043346/">
+          <img src="https://www.google.com/s2/favicons?domain=facebook.com"
+               alt="Facebook" loading="lazy">
         </button>
       </nav>
       <div class="taskbar-divider"></div>
@@ -286,6 +300,11 @@ class Taskbar {
    */
   openExternalLink(url) {
     try {
+      // mailto: links must navigate the page, not open a blank tab.
+      if (url.startsWith("mailto:")) {
+        window.location.href = url;
+        return;
+      }
       window.open(url, "_blank", "noopener,noreferrer");
     } catch (error) {
       console.error("Failed to open external link:", error);

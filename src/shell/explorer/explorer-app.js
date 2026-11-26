@@ -32,7 +32,7 @@ import { loadThemesFromZenFS } from '../../system/theme-manager.js';
 import { ControlPanelExtension } from './extensions/control-panel-extension.js';
 import { DesktopExtension } from './extensions/desktop-extension.js';
 import { RecycleBinExtension } from './extensions/recycle-bin-extension.js';
-import { NetworkNeighborhoodExtension } from './extensions/network-neighborhood-extension.js';
+import { MyComputerExtension } from './extensions/my-computer-extension.js';
 import { InternetExplorerExtension } from './extensions/internet-explorer-extension.js';
 import { isZenFSPath, getZenFSFileUrl } from '../../system/zenfs-utils.js';
 import { getMenuFromZenFS, FAVORITES_PATH } from '../start-menu/start-menu-utils.js';
@@ -42,7 +42,7 @@ import "./explorer.css";
 ShellManager.registerExtension(new ControlPanelExtension());
 ShellManager.registerExtension(new DesktopExtension());
 ShellManager.registerExtension(new RecycleBinExtension());
-ShellManager.registerExtension(new NetworkNeighborhoodExtension());
+ShellManager.registerExtension(new MyComputerExtension());
 ShellManager.registerExtension(new InternetExplorerExtension());
 
 export class ZenExplorerApp extends Application {
@@ -235,15 +235,16 @@ export class ZenExplorerApp extends Application {
             if (!iconObj) {
               if (vItem.name === "My Computer") iconObj = await getThemedIconObj("computer");
               else if (vItem.name === "Recycle Bin") iconObj = await getThemedIconObj("recycle", await RecycleBinManager.isEmpty("/Recycle Bin"));
-              else if (vItem.name === "Network Neighborhood") iconObj = await getThemedIconObj("network");
             }
             if (!iconObj) iconObj = ICONS.folder;
 
             addItem(vItem.name, vPath, iconObj, 1);
 
             if (vItem.name === "My Computer") {
-              // 3. My Computer children (drives)
-              const drives = await ShellManager.readdir("/");
+              // 3. My Computer children (Faz's brand drives only)
+              const drives = (await ShellManager.readdir("/")).filter(
+                (d) => !/^[A-Z]:$/i.test(d),
+              );
               for (const drive of drives) {
                 const drivePath = joinPath("/", drive);
                 const driveIcon = drive === "A:" ? ICONS.disketteDrive : (drive === "E:" ? ICONS.cdDrive : ICONS.drive);

@@ -79,6 +79,17 @@ export const ICONS = {
     16: new URL("../assets/icons/ficr-logo-16.png", import.meta.url).href,
     32: new URL("../assets/icons/ficr-logo-32.png", import.meta.url).href,
   },
+  // Faz's face (cropped from his Game Boy profile photo), used as the
+  // desktop icon for the 8bitfaz folder.
+  fazFace: {
+    16: new URL("../assets/icons/faz-face-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/faz-face-48.png", import.meta.url).href,
+  },
+  // Envelope icon for the Contact / email shortcut and Quick Launch.
+  mail: {
+    16: new URL("../assets/icons/mail-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/mail-48.png", import.meta.url).href,
+  },
   folderOpen: {
     16: new URL("../assets/icons/SHELL32_5-16.png", import.meta.url).href,
     32: new URL("../assets/icons/SHELL32_5-32.png", import.meta.url).href,
