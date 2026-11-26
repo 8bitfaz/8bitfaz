@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link
+            rel="icon"
+            type="image/svg+xml"
+            href="/src/assets/icons/windows-4.png"
+        />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>8bitfaz | Retro Portfolio</title>
+        <meta
+            name="description"
+            content="8bitfaz — Faz's own corner of the internet, running on Windows 98. Digital producer, illustrator, comedian. Home of Food I Can't Read and Retro Pause."
+        />
+        <meta
+            name="keywords"
+            content="8bitfaz, Food I Can't Read, Retro Pause, retro gaming, Windows 98, Faz, Hossam Fazulla"
+        />
+        <meta name="author" content="8bitfaz" />
+        <link rel="canonical" href="https://www.8bitfaz.com/" />
+
+        <!-- Open Graph / Facebook -->
+        <meta property="og:type" content="website" />
+        <meta
+            property="og:url"
+            content="https://www.8bitfaz.com/"
+        />
+        <meta property="og:title" content="8bitfaz | Retro Portfolio" />
+        <meta property="og:site_name" content="8bitfaz" />
+        <meta
+            property="og:description"
+            content="Faz's own corner of the internet, running on Windows 98. Home of Food I Can't Read and Retro Pause."
+        />
+        <meta
+            property="og:image"
+            content="https://raw.githubusercontent.com/8bitfaz/8bitfaz/main/8bitFaz-profile.jpg"
+        />
+        <meta
+            property="og:image:alt"
+            content="Faz — 8bitfaz"
+        />
+
+        <!-- Twitter -->
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+            name="twitter:url"
+            content="https://www.8bitfaz.com/"
+        />
+        <meta name="twitter:title" content="8bitfaz | Retro Portfolio" />
+        <meta
+            name="twitter:description"
+            content="Faz's own corner of the internet, running on Windows 98. Home of Food I Can't Read and Retro Pause."
+        />
+        <meta
+            name="twitter:image"
+            content="https://raw.githubusercontent.com/8bitfaz/8bitfaz/main/8bitFaz-profile.jpg"
+        />
+
+        <link rel="stylesheet" href="/src/shared/styles/scanlines-css.css" />
+        <link rel="stylesheet" href="/src/shared/styles/98.css" />
+        <link href="./os-gui/layout.css" rel="stylesheet" type="text/css" />
+        <link href="./os-gui/windows-98.css" rel="stylesheet" type="text/css" />
+        <link
+            href="./os-gui/dialog-window.css"
+            rel="stylesheet"
+            type="text/css"
+        />
+        <link
+            rel="stylesheet"
+            href="https://code.jquery.com/ui/1.12.0/themes/base/jquery-ui.css"
+        />
+        <link
+            href="/src/shared/styles/tooltip.css"
+            rel="stylesheet"
+            type="text/css"
+        />
+        <link href="./os-gui/animations.css" rel="stylesheet" type="text/css" />
+        <!--<link href="./os-gui/windows-default.css" rel="stylesheet" type="text/css" />-->
+
+        <link href="./os-gui/Toolbar.css" rel="stylesheet" type="text/css" />
+        <link
+            href="./os-gui/address-bar.css"
+            rel="stylesheet"
+            type="text/css"
+        />
+        <link rel="stylesheet" href="/src/shell/desktop/desktop.css" />
+        <link rel="stylesheet" href="/src/shell/taskbar/taskbar.css" />
+        <link rel="stylesheet" href="/src/shell/shutdown-dialog.css" />
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css"
+        />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+        <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <script src="https://unpkg.com/prettier@2.8.8/standalone.js"></script>
+        <script src="https://unpkg.com/prettier@2.8.8/parser-babel.js"></script>
+        <script src="https://unpkg.com/prettier@2.8.8/parser-html.js"></script>
+        <script src="https://unpkg.com/prettier@2.8.8/parser-css.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/icojs@0.20.1/dist/ico.js"></script>
+        <script src="https://adrianotiger.github.io/web-esheep/dist/esheep.min.js"></script>
+        <script>
+            // The parser scripts populate a global `prettierPlugins` object.
+            // We need to convert it to an array to pass to prettier.format().
+            if (
+                typeof prettierPlugins === "object" &&
+                prettierPlugins !== null
+            ) {
+                window.prettierPlugins = Object.values(prettierPlugins);
+            } else {
+                window.prettierPlugins = [];
+            }
+        </script>
+        <script src="./os-gui/utils.js"></script>
+        <script src="./os-gui/MenuBar.js"></script>
+        <script src="./os-gui/MenuPopup.js"></script>
+        <script src="./os-gui/ContextMenu.js"></script>
+        <script src="./jquery-3.3.1.js"></script>
+        <script src="https://code.jquery.com/ui/1.12.0/jquery-ui.min.js"></script>
+        <script src="./os-gui/$Window.js"></script>
+        <script src="./os-gui/Toolbar.js"></script>
+        <script src="./os-gui/AddressBar.js"></script>
+        <style>
+            body.booting {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 100vh;
+                margin: 0;
+            }
+            #screen.boot-mode {
+                /*width: 640px;
+                height: 480px;*/
+                overflow: hidden;
+                position: relative;
+            }
+            #boot-screen {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: black;
+                color: #aaaaaa;
+                font-family: "IBM BIOS", Courier, monospace;
+                font-size: 13px;
+                line-height: 1.5;
+                padding: 0;
+                box-sizing: border-box;
+                overflow: hidden;
+                z-index: 9999;
+            }
+            #initial-boot-message {
+                position: absolute;
+                color: inherit;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+            #boot-screen-content {
+                display: none;
+                height: 100%;
+                width: 100%;
+                align-items: center;
+                justify-content: center;
+            }
+            #boot-terminal {
+                width: 100%;
+                height: 100%;
+            }
+            #boot-terminal .xterm-viewport {
+                overflow-y: hidden !important;
+            }
+            .blinking-cursor {
+                animation: blink 1s step-end infinite;
+            }
+            @keyframes blink {
+                50% {
+                    opacity: 0;
+                }
+            }
+        </style>
+    </head>
+
+    <body class="scanlines">
+        <div id="screen">
+            <section
+                id="boot-screen"
+                aria-live="polite"
+                aria-label="Boot Screen"
+            >
+                <!-- Initial boot message, visible by default -->
+                <div id="initial-boot-message">Initializing Windows 98...</div>
+                <script>
+                    // Boot fallback: the main JS bundle hides the message above
+                    // as its very first boot step. If the bundle never runs
+                    // (e.g. this page was opened as a single file, so the
+                    // ./assets/ scripts couldn't load), the message would sit
+                    // here forever with no explanation. After a grace period,
+                    // say so plainly instead of hanging.
+                    (function () {
+                        var msg = document.getElementById("initial-boot-message");
+                        if (!msg) return;
+                        function showFallback() {
+                            if (window.__azOSStarted) return;
+                            msg.style.cssText =
+                                "position:relative;z-index:9999;max-width:520px;margin:40px auto;" +
+                                "padding:16px;font-family:Tahoma,Arial,sans-serif;font-size:14px;" +
+                                "line-height:1.5;color:#fff;background:#000080;text-align:left;white-space:normal;";
+                            msg.textContent =
+                                "Windows 98 couldn't start: the site's script files didn't load. " +
+                                "This page has to be opened as a whole website folder over HTTP " +
+                                "(for example on GitHub Pages, or with a local server in the dist/ folder), " +
+                                "not as a single downloaded file. Please open the hosted preview link instead.";
+                        }
+                        if (window.location.protocol === "file:") {
+                            showFallback();
+                        } else {
+                            setTimeout(showFallback, 10000);
+                        }
+                    })();
+                </script>
+
+                <!-- Main boot screen content (two columns), initially hidden, shown by main.js -->
+                <section id="splash-screen" aria-label="Splash Screen">
+                    <div class="loading-banner"></div>
+                </section>
+                <div id="boot-screen-content">
+                    <div id="boot-terminal"></div>
+                </div>
+            </section>
+            <svg style="position: absolute; pointer-events: none; bottom: 100%">
+                <defs>
+                    <filter
+                        id="os-gui-black-to-inset-filter"
+                        x="0"
+                        y="0"
+                        width="1px"
+                        height="1px"
+                    >
+                        <feColorMatrix
+                            in="SourceGraphic"
+                            type="matrix"
+                            values="
+							1 0 0 0 0
+							0 1 0 0 0
+							0 0 1 0 0
+							-2 -2 -2 4 0
+						"
+                            result="dark-parts-isolated"
+                        />
+                        <feFlood
+                            result="shadow-color"
+                            flood-color="var(--ButtonShadow)"
+                        />
+                        <feFlood
+                            result="hilight-color"
+                            flood-color="var(--ButtonHilight)"
+                        />
+                        <feOffset
+                            in="dark-parts-isolated"
+                            dx="1"
+                            dy="1"
+                            result="offset"
+                        />
+                        <feComposite
+                            in="hilight-color"
+                            in2="offset"
+                            operator="in"
+                            result="hilight-colored-offset"
+                        />
+                        <feComposite
+                            in="shadow-color"
+                            in2="dark-parts-isolated"
+                            operator="in"
+                            result="shadow-colored"
+                        />
+                        <feMerge>
+                            <feMergeNode in="hilight-colored-offset" />
+                            <feMergeNode in="shadow-colored" />
+                        </feMerge>
+                    </filter>
+                </defs>
+            </svg>
+            <script type="module" src="/src/main.js"></script>
+        </div>
+    </body>
+</html>
