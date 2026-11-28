@@ -154,17 +154,64 @@ function ShowDialogWindow(options) {
       playSound("Default");
     };
 
-    // Use a high z-index, but relative to the window manager's current z-index
-    // This should be just below the dialog window itself.
-    win.css("z-index", $Window.Z_INDEX + 1);
-    modalOverlay.style.zIndex = $Window.Z_INDEX;
-    $Window.Z_INDEX += 2; // Increment for both overlay and window
+    // The desktop has TWO z-index counters: os-gui's $Window.Z_INDEX
+    // (used for normal windows) and the WindowManager counter starting
+    // at 1000 (used by the taskbar to raise windows). A modal dialog
+    // must sit above BOTH — otherwise a window raised via its taskbar
+    // button (z 1000+) ends up on top of the dialog, hiding it and
+    // making the site look stuck (seen on phone with Paint's
+    // "Save changes?" dialog). The overlay goes just below the dialog
+    // and above the taskbar (z 1000), so the taskbar can't raise a
+    // window over the dialog while it is open either.
+    const windowManagerTop =
+      typeof window.System?.getHighestZIndex === "function"
+        ? window.System.getHighestZIndex()
+        : 0;
+    const topZ = Math.max($Window.Z_INDEX, windowManagerTop, 1000);
+    let dialogZ = topZ + 2;
+    win.css("z-index", dialogZ);
+    modalOverlay.style.zIndex = dialogZ - 1;
+    // Advance both counters past the dialog so later windows and
+    // dialogs stack above it only if they are created after it closes.
+    $Window.Z_INDEX = dialogZ + 1;
+    if (typeof window.System?.incrementZIndex === "function") {
+      while (window.System.getHighestZIndex() < dialogZ) {
+        window.System.incrementZIndex();
+      }
+    }
 
     screen.appendChild(modalOverlay);
+
+    // Safety net: if anything still manages to raise a window above
+    // the dialog while it is open, put the dialog back on top.
+    const keepDialogOnTop = () => {
+      setTimeout(() => {
+        if (win.closed) return;
+        const currentTop = Math.max(
+          $Window.Z_INDEX,
+          typeof window.System?.getHighestZIndex === "function"
+            ? window.System.getHighestZIndex()
+            : 0,
+          ...[...document.querySelectorAll(".window")].map(
+            (el) => parseInt(el.style.zIndex || "0", 10) || 0,
+          ),
+        );
+        if (currentTop > dialogZ) {
+          const newZ = currentTop + 2;
+          win.css("z-index", newZ);
+          modalOverlay.style.zIndex = newZ - 1;
+          $Window.Z_INDEX = newZ + 1;
+          dialogZ = newZ;
+        }
+      }, 0);
+    };
+    document.addEventListener("pointerdown", keepDialogOnTop, true);
+
     win.onClosed(() => {
       if (screen.contains(modalOverlay)) {
         screen.removeChild(modalOverlay);
       }
+      document.removeEventListener("pointerdown", keepDialogOnTop, true);
     });
   }
 

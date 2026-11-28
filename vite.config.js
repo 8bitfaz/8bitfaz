@@ -81,6 +81,9 @@ export default defineConfig({
           "pipes/lib/**",
           // Winamp player chunk (loaded when Winamp opens)
           "assets/webamp-app-*.js",
+          // Ruffle's WebAssembly cores (2 x ~14MB, loaded on demand when
+          // a Flash game opens). ruffle.js itself is small and precached.
+          "ruffle/*.wasm",
         ],
       },
     }),

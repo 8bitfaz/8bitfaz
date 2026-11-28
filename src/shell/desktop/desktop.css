@@ -212,3 +212,17 @@ html {
     width: auto;
     margin: 0 auto;
 }
+
+/* Partnerships + Contact Faz back to their v3 size (28 Nov 2026,
+   Faz): the uniform 42px desktop / 48px phone rule shrank the
+   handshake and the envelope too far. Both files are 48x68 canvases
+   and in v3 they rendered 48px wide (68px tall) — restore exactly
+   that with height: 68px. The @ can and face stay at 55px above;
+   every other desktop icon keeps the uniform rule. Same data-path
+   mechanism, so this holds on desktop and phone. */
+.desktop .explorer-icon[data-path="/Desktop/Partnerships.lnk.json"] .icon img.icon-32,
+.desktop .explorer-icon[data-path="/Desktop/Contact Faz.lnk.json"] .icon img.icon-32 {
+    height: 68px;
+    width: auto;
+    margin: 0 auto;
+}

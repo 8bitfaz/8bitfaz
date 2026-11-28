@@ -92,7 +92,12 @@
             href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css"
         />
         <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-        <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+        <!-- Ruffle self-hosted (28 Nov 2026): the Flash games used to load
+             Ruffle from the unpkg CDN, which failed on Faz's phone (the
+             phone showed "you need to install Flash 5 plugin" while the
+             same game worked on desktop Edge). The files live in
+             public/ruffle/ — see the README there. Same origin, no CDN. -->
+        <script src="./ruffle/ruffle.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
         <script src="https://unpkg.com/prettier@2.8.8/standalone.js"></script>

@@ -133,6 +133,35 @@ export function gridThumbnailReelBlock(reel) {
     </div>`;
 }
 
+// A medium thumbnail for a reel inside a 2x2 grid cell (the
+// Partnerships window). Portrait poster at aspect-ratio 2:3 — sized
+// to fill the tall portrait window in two rows of two, clearly
+// bigger than the 48px thumbnails and clearly smaller than the old
+// full-width stack. `data-layout="grid2x2"` tells the expand
+// handler to span the full grid width for the embed, and the
+// collapse handler to restore this shape.
+function grid2x2ThumbnailReelInner(reel) {
+    const thumb = thumbUrl(reel.id);
+    return `
+      <button type="button" class="reel-thumb" data-reel-id="${reel.id}" title="${reel.title.replace(/"/g, "&quot;")} — ${reel.date}" style="display: block; width: 100%; padding: 0; border: 2px solid #808080; background: #000; cursor: pointer; position: relative;">
+        <img src="${thumb}" alt="${reel.title.replace(/"/g, "&quot;")}" style="display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; object-position: center 30%;" loading="lazy" />
+        <span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 36px; height: 36px; line-height: 36px; text-align: center; font-size: 15px; color: #fff; background: rgba(0,0,0,0.55); border: 2px solid #fff; border-radius: 50%;">&#9654;</span>
+      </button>
+`;
+}
+
+export function grid2x2ThumbnailReelBlock(reel) {
+    return `
+    <div class="reel-thumb-wrap" data-layout="grid2x2" data-reel-id="${reel.id}" data-reel-title="${reel.title.replace(/"/g, "&quot;")}" data-reel-date="${reel.date}">
+      ${grid2x2ThumbnailReelInner(reel)}
+    </div>`;
+}
+
+// The four reels in a 2x2 grid: two on top, two underneath.
+export function thumbnailReelGrid2x2(reels) {
+    return `<div class="reel-thumb-grid2x2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 2px 0;">${reels.map((r) => grid2x2ThumbnailReelBlock(r)).join("")}</div>`;
+}
+
 // Collapse an expanded reel wrap back to its thumbnail, restoring the
 // shape its layout had (small row, large stack, or grid cell).
 function restoreReelWrap(wrap) {
@@ -153,6 +182,8 @@ function restoreReelWrap(wrap) {
       ${largeThumbnailReelInner(reel)}`;
     } else if (layout === "grid") {
         wrap.innerHTML = largeThumbnailReelInner(reel);
+    } else if (layout === "grid2x2") {
+        wrap.innerHTML = grid2x2ThumbnailReelInner(reel);
     } else {
         const thumbSize = parseInt(wrap.dataset.thumbSize, 10) || 48;
         wrap.style.flex = `0 0 ${thumbSize}px`;
@@ -184,7 +215,7 @@ export function bindThumbnailReels(container) {
                 // row width; in a grid it spans both columns; in the
                 // large stack it is already full width.
                 wrap.classList.add("expanded");
-                if (layout === "grid") {
+                if (layout === "grid" || layout === "grid2x2") {
                     wrap.style.gridColumn = "1 / -1";
                 } else if (layout === "row") {
                     wrap.style.flex = "1 1 100%";

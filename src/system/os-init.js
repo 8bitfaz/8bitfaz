@@ -147,6 +147,22 @@ export async function initializeOS() {
       // is, his photo, and his reels. (about-faz is a singleton, so this
       // is safe even if hideBootAndSplash runs twice.)
       launchApp("about-faz");
+
+      // Stale tab after a redeploy (28 Nov 2026): if the page reloaded
+      // itself because an app failed to launch from a tab left open
+      // since the previous version (its hashed chunk was gone from the
+      // server), re-open the app the visitor was launching.
+      try {
+        const pending = JSON.parse(
+          window.sessionStorage.getItem("win98-relaunch-app") || "null",
+        );
+        if (pending?.appId) {
+          window.sessionStorage.removeItem("win98-relaunch-app");
+          launchApp(pending.appId, pending.data ?? null);
+        }
+      } catch {
+        // Malformed pending launch or storage unavailable — ignore.
+      }
     }
 
     async function handleBootCompletion() {

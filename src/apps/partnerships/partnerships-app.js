@@ -2,17 +2,19 @@ import { Application } from '../../system/application.js';
 import { ICONS } from '../../config/icons.js';
 import {
     REELS_PARTNERSHIPS,
-    largeThumbnailReelStack,
+    thumbnailReelGrid2x2,
     bindThumbnailReels,
 } from '../../shared/utils/instagram-embed.js';
 
-// Faz's brand partnerships. Round 4: the four videos are shown LARGE,
-// one full-width poster after another (not the small thumbnails), each
-// expanding into the full Instagram embed when clicked.
+// Faz's brand partnerships. Round 6: 2x2 grid — two videos on top,
+// two underneath, medium 2:3 posters that fill the tall portrait
+// window. Bigger than round 5's small 48px row, smaller than round
+// 4's huge full-width stack. Each still expands into the full
+// Instagram embed when clicked and collapses again.
 const partnershipsContent = `
   <div class="faz-partnerships" style="padding: 12px; overflow-y: auto; height: 100%; box-sizing: border-box;">
     <p style="margin: 0 0 12px;">Some of the brands I've worked with. Click a video to watch it.</p>
-    ${largeThumbnailReelStack(REELS_PARTNERSHIPS)}
+    ${thumbnailReelGrid2x2(REELS_PARTNERSHIPS)}
     <p style="margin: 12px 0 0;">Want to work together? Email <a href="mailto:hello@8bitfaz.com">hello@8bitfaz.com</a>.</p>
   </div>
 `;
