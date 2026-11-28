@@ -3,7 +3,13 @@
     bottom: 0; /* Ensure it's pinned to the bottom */
     left: 0;
     width: 100%;
-    height: 28px;
+    /* Round 4 (28 Nov 2026): Faz asked for a slightly bigger taskbar —
+       was 28px (round 3). Icons, clock and tray scale to match.
+       border-box so the 34px is the total rendered height (padding and
+       border included) — the desktop area, volume popup and window
+       clearance all measure against this 34px. */
+    height: 34px;
+    box-sizing: border-box;
     background: var(--ButtonFace, #c0c0c0);
     border-top: 1px solid var(--ButtonLight, #dfdfdf);
     box-shadow: inset 0 1px var(--ButtonHilight, white);
@@ -20,7 +26,8 @@
 
 .taskbar-divider {
     width: 1px;
-    height: 26px;
+    /* Round 4: fits the 29px content height of the 34px border-box bar. */
+    height: 27px;
     background-color: var(--ButtonShadow, grey);
     border-right: var(--ButtonHilight, white) 1px solid;
     margin: 0 0 0 2px;
@@ -51,7 +58,7 @@
 .start-button {
     padding-left: 4px;
     padding-right: 4px;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .taskbar-icon-area {
@@ -119,21 +126,21 @@ button:not(:disabled):active img {
     align-items: center;
     margin: 0;
     padding: 2px;
-    min-width: 20px;
-    min-height: 20px;
+    min-width: 24px;
+    min-height: 24px;
     border: none;
     background-color: transparent;
     box-shadow: none;
 }
 
 .taskbar-icon img {
-    height: 16px;
+    height: 20px;
     user-select: none;
 }
 
 .start-button img,
 .taskbar-button img {
-    height: 16px;
+    height: 20px;
     margin-right: 3px;
     user-select: none;
 }
@@ -157,8 +164,8 @@ button:not(:disabled):active img {
     flex-shrink: 0; /* prevent icon from shrinking weirdly */
     max-width: 100%;
     max-height: 100%;
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
     object-fit: contain;
 }
 
@@ -200,20 +207,22 @@ button:not(:disabled):active img {
 }
 
 .start-menu li {
-    height: 26px;
+    height: 32px;
     padding: 0px 5px;
     padding-left: 0;
     display: flex;
     align-items: center;
     font-family: var(--font-family-menu);
-    font-size: var(--font-size-menu);
+    /* Round 4 (28 Nov 2026): menu slightly bigger — was 12px via
+       --font-size-menu, with 26px rows and 24px icons. */
+    font-size: 14px;
     margin: 1px;
     margin-left: 0;
     text-decoration: none;
 }
 .start-menu-icon-wrapper {
-    width: 24px;
-    height: 24px;
+    width: 30px;
+    height: 30px;
     margin-right: 7px;
     flex-shrink: 0;
 }
@@ -278,7 +287,8 @@ button:not(:disabled):active img {
 
 .start-menu-wrapper {
     position: absolute;
-    bottom: 25px;
+    /* Round 4: sits above the 34px taskbar (was 25px above the 28px bar). */
+    bottom: 31px;
     left: 2px;
     width: fit-content;
     height: fit-content;
@@ -313,7 +323,8 @@ button:not(:disabled):active img {
 }
 
 .system-tray {
-    height: 22px;
+    /* Round 4: 25px + 2px margins = 29px, the bar's content height. */
+    height: 25px;
     background: var(--ButtonFace, #c0c0c0);
     border: 1px solid var(--ButtonHilight, #dfdfdf);
     border-left: 1px solid var(--ButtonShadow, #808080);
@@ -326,7 +337,8 @@ button:not(:disabled):active img {
 .taskbar-clock {
     width: 60px;
     text-align: center;
-    font-size: var(--font-size-menu);
+    /* Round 4: 13px to match the taller bar (was 12px via --font-size-menu). */
+    font-size: 13px;
     user-select: none;
     font-family: var(--font-family-menu);
 }

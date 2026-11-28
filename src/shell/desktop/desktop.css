@@ -67,8 +67,10 @@ html {
     position: relative;
     overflow: hidden;
     box-sizing: border-box;
+    /* Round 4: 34px taskbar (was 28px) — the desktop area shrinks so
+       the taller bar never covers the bottom row of icons. */
     height: calc(
-        100% - 28px - env(safe-area-inset-bottom) - 1px
+        100% - 34px - env(safe-area-inset-bottom) - 1px
     ); /* Adjust height dynamically */
 }
 
@@ -159,4 +161,54 @@ html {
     outline: 2px dashed white;
     outline-offset: -10px;
     background-color: rgba(0, 0, 0, 0.2);
+}
+
+/* Desktop icons: one uniform visual size (28 Nov 2026, Faz). The icon
+   images have different aspect ratios — the Food I Can't Read can is
+   48x69, the @8bitfaz face 48x68, the rest square — and the shared
+   width: 48px + height: auto rule made the tall ones read bigger and
+   the Games icon read smaller. Height-based sizing, slightly smaller
+   than the 48px standard (42px), centred in the cell, so every desktop
+   icon reads the same size. Desktop icons only — Explorer windows keep
+   the 48px-wide rule from explorer.css. */
+.desktop .explorer-icon .icon img.icon-32 {
+    height: 42px;
+    width: auto;
+    margin: 0 auto;
+}
+
+/* Phone (28 Nov 2026, Faz's screenshot + follow-up): the desktop icons
+   were slightly too big on phone — the 6th row bled under the taskbar
+   and long labels crowded their neighbours. Keep the icons the SAME
+   size as desktop (48px icons, 13px labels) and just tighten the grid
+   spacing on narrow viewports only; desktop is untouched. Rows 116px
+   -> 104px (6 x 104 + padding fits the 390x700 phone viewport above
+   the 34px taskbar), columns 104px -> 96px. */
+@media (max-width: 480px) {
+    .desktop {
+        grid-template-rows: repeat(6, 104px);
+        grid-auto-columns: 96px;
+    }
+    /* Uniform height on phone too, at the standard 48px (not smaller):
+       the phone icons keep the size Faz asked for, just evened out so
+       the tall can and face no longer read bigger than the rest. */
+    .desktop .explorer-icon .icon img.icon-32 {
+        height: 48px;
+        width: auto;
+        margin: 0 auto;
+    }
+}
+
+/* Brand icons a touch bigger (28 Nov 2026, Faz): the @food.i.cant.read
+   can and the @8bitfaz face read too small at the uniform 42px desktop /
+   48px phone height, but v3's full 48px-wide (68-69px tall) was slightly
+   too big. 55px tall sits between the two — bigger than now, smaller
+   than v3. Only these two icons; every other desktop icon keeps the
+   uniform rule above. The data-path selector beats both rules above on
+   specificity, so this holds on desktop and phone. */
+.desktop .explorer-icon[data-path="/Desktop/@food.i.cant.read"] .icon img.icon-32,
+.desktop .explorer-icon[data-path="/Desktop/@8bitfaz"] .icon img.icon-32 {
+    height: 55px;
+    width: auto;
+    margin: 0 auto;
 }

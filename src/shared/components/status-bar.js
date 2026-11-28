@@ -1,5 +1,3 @@
-import { ICONS } from '../../config/icons.js';
-
 export class StatusBar {
   constructor() {
     this.element = window.os_gui_utils.E("footer", {
@@ -21,21 +19,7 @@ export class StatusBar {
 
     leftSection.append(this.statusText);
 
-    const rightSection = window.os_gui_utils.E("div", {
-      className: "status-bar-field",
-      style:
-        "width: 150px; display: flex; align-items: center; gap: 4px; padding: 2px 4px; border: 1px inset;",
-    });
-
-    const myComputerIcon = window.os_gui_utils.E("img", {
-      src: ICONS.computer[16],
-      style: "width: 16px; height: 16px;",
-    });
-
-    const myComputerText = document.createTextNode("My Computer");
-    rightSection.append(myComputerIcon, myComputerText);
-
-    this.element.append(leftSection, rightSection);
+    this.element.append(leftSection);
   }
 
   setText(text) {

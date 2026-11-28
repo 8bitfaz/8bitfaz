@@ -51,19 +51,6 @@ export function sortFileInfos(fileInfos, sortBy, path, order = []) {
       return isSpecialA ? -1 : 1;
     }
 
-    // Special sort for root: Drives before shell extensions
-    if (path === "/" && order.length === 0) {
-      const isDriveA = a.name.match(/^[A-Z]:$/i);
-      const isDriveB = b.name.match(/^[A-Z]:$/i);
-      if (isDriveA && !isDriveB) return -1;
-      if (!isDriveA && isDriveB) return 1;
-      // Faz's brand drives: Food I Can't Read first, 8bitfaz second.
-      const brandOrder = ["Food I Can't Read (D:)", "8bitfaz (E:)"],
-        brandA = brandOrder.indexOf(a.name),
-        brandB = brandOrder.indexOf(b.name);
-      if (brandA !== -1 && brandB !== -1) return brandA - brandB;
-    }
-
     // Use order if provided
     if (order.length > 0) {
       const orderA = getOrderIndex(a.name);

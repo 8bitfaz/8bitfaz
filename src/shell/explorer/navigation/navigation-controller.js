@@ -22,8 +22,10 @@ export class NavigationController {
     requestBusyState(busyId, this.app.win.element);
 
     try {
-      if (path === "My Computer") {
-        path = "/";
+      // There is no root drives view in this site: the root path is
+      // not a folder, so any navigation to "/" lands on the Desktop.
+      if (path === "/") {
+        path = "/Desktop";
       }
       if (path === "/Desktop/Internet Explorer") {
         path = "8bitfaz";

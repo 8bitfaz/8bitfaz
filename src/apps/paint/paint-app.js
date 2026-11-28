@@ -51,26 +51,36 @@ export class PaintApp extends Application {
             return null;
         };
 
-        window.systemHooks.showSaveFileDialog = async ({ formats, defaultFileName, getBlob, savedCallbackUnreliable }) => {
-            const path = await ShowFilePicker({
-                title: "Save As",
-                mode: "save",
-                fileTypes: this._mapFormats(formats),
-                suggestedName: defaultFileName
+        // Session-only (round 4, 28 Nov 2026): Paint's Save is a
+        // download to the visitor's own device — it never writes into
+        // the site. A new drawing (or a selection) saved from Paint
+        // downloads as a file; nothing is stored on the virtual C:
+        // drive. Re-saving a file opened from C: still writes back to
+        // that path (see writeBlobToHandle), and that copy lives only
+        // for the session. newFileHandle is null on purpose, so the
+        // next Save downloads again instead of writing to a stale path.
+        window.systemHooks.showSaveFileDialog = async ({ formats, defaultFileName, defaultFileFormatID, getBlob, savedCallbackUnreliable }) => {
+            const format = formats.find((f) => f.formatID === defaultFileFormatID) || formats[0];
+            const blob = await getBlob(format.formatID);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            // jsPaint passes the bare name ("untitled") with no extension;
+            // a download with no extension lands as "untitled.txt", so
+            // give it the format's extension (e.g. untitled.png).
+            const ext = (format.extensions && format.extensions[0]) || "png";
+            const base = (defaultFileName || "untitled").replace(/\.[a-z0-9]+$/i, "");
+            a.download = `${base}.${ext}`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+            savedCallbackUnreliable?.({
+                newFileName: a.download,
+                newFileFormatID: format.formatID,
+                newFileHandle: null,
+                newBlob: blob,
             });
-            if (path) {
-                const extension = path.split('.').pop().toLowerCase();
-                const format = formats.find(f => f.extensions.includes(extension)) || formats[0];
-                const blob = await getBlob(format.formatID);
-                await fs.promises.writeFile(path, new Uint8Array(await blob.arrayBuffer()));
-
-                savedCallbackUnreliable?.({
-                    newFileName: path.split('/').pop(),
-                    newFileFormatID: format.formatID,
-                    newFileHandle: path,
-                    newBlob: blob,
-                });
-            }
         };
 
         window.systemHooks.writeBlobToHandle = async (handle, blob) => {
@@ -308,34 +318,26 @@ export class PaintApp extends Application {
             });
         }
 
-        // Untitled or not in ZenFS. Show Save As dialog.
-        // This matches File > Save for untitled files.
-        const fileName = window.file_name || "wallpaper";
-        const defaultFileName = `${fileName.replace(/\.(bmp|dib|a?png|gif|jpe?g|jpe|jfif|tiff?|webp|raw)$/i, "") || "wallpaper"} wallpaper.png`;
-
-        window.systemHooks.showSaveFileDialog({
-            dialogTitle: localize("Save As"),
-            defaultFileName,
-            defaultFileFormatID: "image/png",
-            formats: image_formats,
-            getBlob: (new_file_type) => {
-                return new Promise((resolve) => {
-                    write_image_file(canvas, new_file_type, (blob) => {
-                        resolve(blob);
-                    });
-                });
-            },
-            savedCallbackUnreliable: ({ newFileName, newFileFormatID, newFileHandle, newBlob }) => {
-                if (newFileHandle) {
+        // Untitled or not in ZenFS. Paint's Save dialog is a download
+        // now (round 4, session-only), so there is no path to set as
+        // wallpaper from it — save a session-only copy directly instead.
+        // This matches the old flow: the drawing counts as saved, and
+        // the wallpaper points at the saved copy until refresh.
+        const wallpaperPath = "/C:/WINDOWS/wallpaper.png";
+        return new Promise((resolve) => {
+            write_image_file(canvas, "image/png", async (blob) => {
+                const success = await window.systemHooks.writeBlobToHandle(wallpaperPath, blob);
+                if (success) {
                     window.saved = true;
-                    window.system_file_handle = newFileHandle;
-                    window.file_name = newFileName;
-                    window.file_format = newFileFormatID;
+                    window.system_file_handle = wallpaperPath;
+                    window.file_name = "wallpaper.png";
+                    window.file_format = "image/png";
                     update_title();
-                    update_from_saved_file(newBlob);
-                    doSet(newFileHandle);
+                    update_from_saved_file(blob);
+                    doSet(wallpaperPath);
                 }
-            },
+                resolve();
+            });
         });
     }
 

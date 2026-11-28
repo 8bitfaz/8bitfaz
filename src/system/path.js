@@ -8,10 +8,6 @@ for (const key in SPECIAL_FOLDER_PATHS) {
 }
 
 export function convertInternalPathToWindows(internalPath) {
-  if (internalPath === "/") {
-    return "My Computer";
-  }
-
   // Handle special folders via reverse lookup
   const specialFolderKey = reverseSpecialFolderPaths[internalPath];
   if (specialFolderKey) {
@@ -34,9 +30,6 @@ export function convertInternalPathToWindows(internalPath) {
 
 export function convertWindowsPathToInternal(windowsPath) {
   if (!windowsPath) return "/";
-  if (windowsPath.toLowerCase() === "my computer") {
-    return "/";
-  }
 
   // Check for special folder names like "My Documents"
   for (const key in SPECIAL_FOLDER_PATHS) {

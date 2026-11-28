@@ -28,7 +28,6 @@ const myWorldContent = `
     <p style="margin: 0 0 2px; line-height: 1.15;">I&rsquo;m mostly known for my show, Food I Can&rsquo;t Read. It&rsquo;s the show where I eat food I can&rsquo;t read.</p>
     <p style="margin: 0 0 2px; line-height: 1.15;">While comedy is at its heart, the show is really a love letter to the many wonderful cultures that make up our world.</p>
     <p style="margin: 0 0 2px; line-height: 1.15;">The show now has over 1.3 million followers across platforms and over 10 million monthly views. What I&rsquo;m most proud of, though, is the incredible community that has formed around it.</p>
-    <p style="margin: 0 0 2px; line-height: 1.15;">Here are some of my Food I Can&rsquo;t Read videos.</p>
     ${thumbnailReelRow(REELS_FICR)}
     <hr style="margin: 4px 0;" />
     <h3 style="margin: 2px 0 1px; font-size: 16px;">8bitfaz</h3>
@@ -60,11 +59,14 @@ export class AboutFazApp extends Application {
 
     constructor(config) {
         super(config);
-        // Phone: stretch the My World window down to the taskbar so the
-        // Work with me reels are visible without scrolling. (Desktop
-        // keeps the tall-portrait 16:9 height from Application.)
-        if (typeof window !== "undefined" && window.innerWidth <= 480) {
-            this.height = window.innerHeight - 72;
+        // Round 4: the taskbar is 34px now (was 28px), and windows open
+        // centred in the full viewport — so a tall window's bottom would
+        // slide under the taller bar. Keep My World slightly smaller by
+        // default so it fits above the bar with "Work with me" visible.
+        // Same content, same position — just a shorter default height
+        // (6px of clearance above the taskbar on phone and desktop).
+        if (typeof window !== "undefined") {
+            this.height = Math.min(this.height, window.innerHeight - 80);
         }
     }
 

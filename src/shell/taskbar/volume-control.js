@@ -31,7 +31,7 @@ class VolumeControl {
     const screen = document.getElementById("screen") || document.body;
     const screenRect = screen.getBoundingClientRect();
     const rect = this.element.getBoundingClientRect();
-    const taskbarHeight = 28; // Approximate taskbar height
+    const taskbarHeight = 34; // Approximate taskbar height
 
     let left = x - rect.width - screenRect.left;
     let top = screenRect.height - taskbarHeight - rect.height - 2;

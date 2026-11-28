@@ -8,7 +8,6 @@ This guide provides instructions on how to add new applications to Windows 98 We
 *Classic games and media playback applications.*
 | Application | Description |
 | :--- | :--- |
-| [3D Pinball](./pinball/README.md) | A classic "Space Cadet" pinball game. |
 | [Buggy Program](./buggy-program/README.md) | An intentionally buggy program that leaves trails. |
 | [Commander Keen](./keen/README.md) | Play the classic game Commander Keen. |
 | [Diablo](./diablo/README.md) | Play the classic game Diablo. |

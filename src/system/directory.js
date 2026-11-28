@@ -23,15 +23,6 @@ export function findItemByPath(path) {
     };
   }
 
-  // Legacy fallback for My Computer
-  if (!path || path === "/") {
-    return {
-      id: "root",
-      name: "My Computer",
-      type: "folder",
-      children: [],
-    };
-  }
-
+  // No fallback for "/" — the root path has no view in this site.
   return null;
 }

@@ -35,7 +35,6 @@ This project is made possible by the following amazing open-source libraries and
 | :--- | :--- | :--- | :--- | :--- |
 | Solitaire | - | A web-based version of the classic Solitaire game. | [Rade Janjić](https://github.com/rjanjic) | [GitHub](https://github.com/rjanjic/js-solitaire) |
 | Minesweeper | - | A modern web implementation of Minesweeper. | [Alex Aegis](https://github.com/AlexAegis) | [GitHub](https://github.com/AlexAegis/minesweeper) |
-| Space Cadet Pinball | - | Emscripten port of the classic Pinball game. | [alula](https://github.com/alula) | [GitHub](https://github.com/alula/SpaceCadetPinball) |
 | DiabloWeb | - | Web-based port of the original Diablo game. | [d07RiV](https://github.com/d07RiV) | [GitHub](https://github.com/d07RiV/diabloweb) |
 | PrinceJS | - | A web-based port of Prince of Persia. | [Oliver Klemenz](https://github.com/oklemenz) | [GitHub](https://github.com/oklemenz/PrinceJS) |
 | NetQuake.io | - | Web-based Quake multiplayer. | [Joe Lukacovic](https://gitlab.com/joe.lukacovic) | [GitLab](https://gitlab.com/joe.lukacovic/netquake.io/-/tree/master) |

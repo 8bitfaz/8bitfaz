@@ -11,7 +11,7 @@ Windows 98 Web Edition is a modular web-based desktop environment that emulates 
 -   **OS Initialization** (`os-init.js`): Orchestrates the boot process, initializes core systems, and sets up the global `window.System` object.
 -   **App Manager** (`app-manager.js`): Manages the application lifecycle (launching, closing, tracking running instances).
 -   **Window Manager** (`window-manager.js`): Handles window stacking (z-index), focus, and minimize/restore logic.
--   **ZenFS Integration** (`zenfs-init.js`): Configures the virtual file system with IndexedDB persistence for the `C:` drive.
+-   **ZenFS Integration** (`zenfs-init.js`): Configures the virtual file system. The `C:` drive is in-memory only (session-only since round 4, 28 Nov 2026 — see `src/system/session-only.js`): every load re-seeds it fresh from the build, and localStorage keys plus the legacy IndexedDB databases are wiped at boot, so no visitor change survives a refresh.
 -   **Application Base Class** (`application.js`): The abstract base class that all windowed applications must extend.
 -   **Core Utilities**: Includes specialized managers for `ScreenManager`, `ColorModeManager`, `ThemeManager`, `RecycleBinManager`, and more.
 
@@ -67,7 +67,7 @@ The `window.System` object is the central API for system operations.
 
 ### File System Persistence
 
-User data should be stored in `/C:/My Documents/` or `/C:/WINDOWS/`. ZenFS ensures these paths persist across sessions via IndexedDB.
+User data should be stored in `/C:/My Documents/` or `/C:/WINDOWS/`. Since round 4 (28 Nov 2026) the site is session-only by design: ZenFS keeps those paths in memory for the visit, and a refresh re-seeds the filesystem from the build — nothing a visitor saves, moves or changes persists. Paint's Save is a download to the visitor's own device. Do not reintroduce IndexedDB/localStorage persistence for visitor state without Faz asking for it.
 
 ## 4. Development Workflow
 

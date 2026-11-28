@@ -38,6 +38,18 @@ export const REELS_PARTNERSHIPS = [
     { title: "Japan Eat", date: "16 Apr 2026", id: "DXMKlGaulaY" },
 ];
 
+// Freelance work — shown in the Freelance Productions and
+// Consultations window, two across. Titles are the section headings;
+// dates are the reel post dates (verified 28 Nov 2026). Posters are
+// the reels' own poster images, bundled locally.
+export const REELS_FREELANCE = [
+    { title: "Moomin", date: "10 Jun 2025", id: "DKtnDr2Icat" },
+    { title: "A View from a Bridge", date: "29 Sep 2024", id: "DAgpB1Rop8G" },
+    { title: "Mona Chalabi", date: "10 Sep 2026", id: "DdHXft0x33i" },
+    { title: "Refugee Week", date: "28 Mar 2025", id: "DHvbC6joWdu" },
+    { title: "Events & Digital Storytelling", date: "29 Jun 2026", id: "DaKtTkQFySJ" },
+];
+
 export function reelBlock(reel) {
     const url = `https://www.instagram.com/reel/${reel.id}/`;
     return `
@@ -80,6 +92,75 @@ export function thumbnailReelRow(reels, size = 48) {
     return `<div class="reel-thumb-row" style="display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; margin: 2px 0;">${reels.map((r) => thumbnailReelBlock(r, size)).join("")}</div>`;
 }
 
+// Inner HTML of a LARGE reel thumbnail: the full portrait poster at
+// full width (9:16, like the reel itself), with a big play button.
+// Used by the Partnerships stack and the Freelance grid.
+function largeThumbnailReelInner(reel) {
+    const thumb = thumbUrl(reel.id);
+    return `
+      <button type="button" class="reel-thumb" data-reel-id="${reel.id}" title="${reel.title.replace(/"/g, "&quot;")} — ${reel.date}" style="display: block; width: 100%; padding: 0; border: 2px solid #808080; background: #000; cursor: pointer; position: relative;">
+        <img src="${thumb}" alt="${reel.title.replace(/"/g, "&quot;")}" style="display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; object-position: center 30%;" loading="lazy" />
+        <span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; line-height: 44px; text-align: center; font-size: 18px; color: #fff; background: rgba(0,0,0,0.55); border: 2px solid #fff; border-radius: 50%;">&#9654;</span>
+      </button>
+`;
+}
+
+// A large thumbnail for a reel, stacked full-width with its title line
+// above it. `data-layout="large"` tells the collapse handler to restore
+// this shape (not the small row thumbnail).
+export function largeThumbnailReelBlock(reel) {
+    return `
+    <div class="reel-thumb-wrap" data-layout="large" data-reel-id="${reel.id}" data-reel-title="${reel.title.replace(/"/g, "&quot;")}" data-reel-date="${reel.date}" style="margin: 0 0 16px;">
+      <p style="margin: 0 0 6px; font-size: 14px;"><strong>&#9654; ${reel.title}</strong> &mdash; ${reel.date}</p>
+      ${largeThumbnailReelInner(reel)}
+    </div>`;
+}
+
+// The reels stacked vertically, one large poster after another.
+export function largeThumbnailReelStack(reels) {
+    return `<div class="reel-thumb-stack">${reels.map((r) => largeThumbnailReelBlock(r)).join("")}</div>`;
+}
+
+// A large thumbnail for a reel inside a grid cell (e.g. the Freelance
+// window's two-across grid). No title line — the section heading above
+// the cell names it. `data-layout="grid"` tells the expand handler to
+// span the full grid width for the embed, and the collapse handler to
+// restore this shape.
+export function gridThumbnailReelBlock(reel) {
+    return `
+    <div class="reel-thumb-wrap" data-layout="grid" data-reel-id="${reel.id}" data-reel-title="${reel.title.replace(/"/g, "&quot;")}" data-reel-date="${reel.date}">
+      ${largeThumbnailReelInner(reel)}
+    </div>`;
+}
+
+// Collapse an expanded reel wrap back to its thumbnail, restoring the
+// shape its layout had (small row, large stack, or grid cell).
+function restoreReelWrap(wrap) {
+    const reel = {
+        id: wrap.dataset.reelId,
+        title: wrap.dataset.reelTitle,
+        date: wrap.dataset.reelDate,
+    };
+    const layout = wrap.dataset.layout || "row";
+    wrap.classList.remove("expanded");
+    // Clear whatever the expand step set for this layout.
+    wrap.style.flex = "";
+    wrap.style.maxWidth = "";
+    wrap.style.gridColumn = "";
+    if (layout === "large") {
+        wrap.innerHTML = `
+      <p style="margin: 0 0 6px; font-size: 14px;"><strong>&#9654; ${reel.title}</strong> &mdash; ${reel.date}</p>
+      ${largeThumbnailReelInner(reel)}`;
+    } else if (layout === "grid") {
+        wrap.innerHTML = largeThumbnailReelInner(reel);
+    } else {
+        const thumbSize = parseInt(wrap.dataset.thumbSize, 10) || 48;
+        wrap.style.flex = `0 0 ${thumbSize}px`;
+        wrap.style.maxWidth = `${thumbSize}px`;
+        wrap.innerHTML = thumbnailReelInner(reel, thumbSize);
+    }
+}
+
 // Wire up thumbnail expand/collapse inside a container element.
 export function bindThumbnailReels(container) {
     if (!container) return;
@@ -93,30 +174,27 @@ export function bindThumbnailReels(container) {
                 title: wrap.dataset.reelTitle,
                 date: wrap.dataset.reelDate,
             };
-            const thumbSize = parseInt(wrap.dataset.thumbSize, 10) || 48;
+            const layout = wrap.dataset.layout || "row";
             if (wrap.classList.contains("expanded")) {
-                // Collapse back to the thumbnail, restoring the row's
-                // thumbnail size (clearing flex would shrink the wrap
-                // to the play button's width instead).
-                wrap.classList.remove("expanded");
-                wrap.style.flex = `0 0 ${thumbSize}px`;
-                wrap.style.maxWidth = `${thumbSize}px`;
-                wrap.innerHTML = thumbnailReelInner(reel, thumbSize);
+                restoreReelWrap(wrap);
                 // Re-bind the fresh thumbnail button.
                 bindThumbnailReels(wrap);
             } else {
-                // Expand into the full embed (takes the whole row width).
+                // Expand into the full embed. In a row it takes the whole
+                // row width; in a grid it spans both columns; in the
+                // large stack it is already full width.
                 wrap.classList.add("expanded");
-                wrap.style.flex = "1 1 100%";
-                wrap.style.maxWidth = "100%";
+                if (layout === "grid") {
+                    wrap.style.gridColumn = "1 / -1";
+                } else if (layout === "row") {
+                    wrap.style.flex = "1 1 100%";
+                    wrap.style.maxWidth = "100%";
+                }
                 wrap.innerHTML = reelBlock(reel) +
                     `<p style="text-align: center; margin: 4px 0 0;"><button type="button" class="reel-collapse" style="cursor: pointer;">Show less</button></p>`;
                 loadInstagramEmbeds();
                 wrap.querySelector(".reel-collapse").addEventListener("click", () => {
-                    wrap.classList.remove("expanded");
-                    wrap.style.flex = `0 0 ${thumbSize}px`;
-                    wrap.style.maxWidth = `${thumbSize}px`;
-                    wrap.innerHTML = thumbnailReelInner(reel, thumbSize);
+                    restoreReelWrap(wrap);
                     bindThumbnailReels(wrap);
                 });
             }

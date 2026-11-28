@@ -1,5 +1,4 @@
 import { resolveMountConfig, InMemory, fs } from "@zenfs/core";
-import { IndexedDB, WebAccess } from "@zenfs/dom";
 import {
   migrateToZenFS,
   refreshPrograms,
@@ -13,11 +12,6 @@ import { getStartupApps } from "./startup-manager.js";
 import { apps } from "../config/apps.js";
 import { existsAsync } from "./zenfs-utils.js";
 import { wallpapers } from "../config/wallpapers.js";
-import {
-  getAllDiskHandles,
-  removeDiskHandle,
-} from "./removable-disk-persistence.js";
-import { RemovableDiskManager } from "../shell/explorer/drives/removable-disk-manager.js";
 import { DriveService } from "./drive-service.js";
 
 let isInitialized = false;
@@ -39,9 +33,13 @@ export async function initFileSystem(onProgress) {
     fs.mount("/", rootFs);
 
     if (onProgress) onProgress("Mounting C: drive...");
+    // Session-only (round 4, 28 Nov 2026): the C: drive is in-memory,
+    // not IndexedDB. Every load re-seeds it fresh from the build below,
+    // so anything a visitor saved, moved or changed is gone on refresh
+    // and the site comes back exactly as Faz made it. (The old
+    // IndexedDB database is deleted at boot — see session-only.js.)
     const cDriveFs = await resolveMountConfig({
-      backend: IndexedDB,
-      name: "win98-c-drive",
+      backend: InMemory,
     });
     // Ensure C: mount point exists in root
     if (!(await existsAsync("/C:"))) {
@@ -127,7 +125,6 @@ export async function initFileSystem(onProgress) {
     }
 
     const games = [
-      { name: "Space Cadet Pinball.lnk.json", appId: "pinball" },
       { name: "Minesweeper.lnk.json", appId: "minesweeper" },
       { name: "Solitaire.lnk.json", appId: "solitaire" },
       { name: "Spider Solitaire.lnk.json", appId: "spider-solitaire" },
@@ -348,29 +345,32 @@ export async function initFileSystem(onProgress) {
       }
     }
 
-    // Brand folder labels migration (flag file: /C:/.brand_labels_migrated).
-    // The desktop brand folders were renamed to their Instagram handles
-    // ("8bitfaz" -> "@8bitfaz", "Food I Can't Read" -> "@food.i.cant.read").
-    // Returning visitors still have the old folder names in their saved
-    // filesystem, so rename them in place (keeping any files inside).
-    if (!(await existsAsync("/C:/.brand_labels_migrated"))) {
-      const brandRenames = [
-        ["/C:/WINDOWS/Desktop/8bitfaz", "/C:/WINDOWS/Desktop/@8bitfaz"],
-        ["/C:/WINDOWS/Desktop/Food I Can't Read", "/C:/WINDOWS/Desktop/@food.i.cant.read"],
+    // Plain brand folders removal (flag file: /C:/.brand_plain_folders_removed).
+    // The desktop brand folders are the @handle ones seeded above. The
+    // plain yellow folders without the @ ("8bitfaz" and "Food I Can't
+    // Read") are empty duplicates left over on returning visitors'
+    // machines from before the labels were changed, so delete only
+    // those two paths here. The @ folders are never touched. If a plain
+    // folder holds files, rmdir fails and the folder stays, rather than
+    // deleting his files.
+    if (!(await existsAsync("/C:/.brand_plain_folders_removed"))) {
+      const brandPaths = [
+        "/C:/WINDOWS/Desktop/8bitfaz",
+        "/C:/WINDOWS/Desktop/Food I Can't Read",
       ];
-      for (const [oldPath, newPath] of brandRenames) {
+      for (const brandPath of brandPaths) {
         try {
-          if ((await existsAsync(oldPath)) && !(await existsAsync(newPath))) {
-            await fs.promises.rename(oldPath, newPath);
+          if (await existsAsync(brandPath)) {
+            await fs.promises.rmdir(brandPath);
           }
         } catch (e) {
-          console.warn(`Brand labels migration: could not rename ${oldPath}:`, e);
+          console.warn(`Plain brand folders removal: could not remove ${brandPath}:`, e);
         }
       }
       try {
-        await fs.promises.writeFile("/C:/.brand_labels_migrated", "done");
+        await fs.promises.writeFile("/C:/.brand_plain_folders_removed", "done");
       } catch (e) {
-        console.warn("Brand labels migration: could not write flag file:", e);
+        console.warn("Plain brand folders removal: could not write flag file:", e);
       }
     }
 
@@ -412,45 +412,12 @@ export async function initFileSystem(onProgress) {
       }
     }
 
-    if (onProgress) onProgress("Restoring removable disks...");
-    try {
-      const savedHandles = await getAllDiskHandles();
-      for (const [letter, handle] of Object.entries(savedHandles)) {
-        const mountPoint = `/${letter}:`;
-        try {
-          if (!(await existsAsync(mountPoint))) {
-            await fs.promises.mkdir(mountPoint);
-          }
-          const diskFs = await WebAccess.create({ handle });
-          fs.mount(mountPoint, diskFs);
-
-          // Accessibility check
-          await fs.promises.readdir(mountPoint);
-
-          RemovableDiskManager.mount(letter, handle.name);
-          console.log(`Restored removable disk ${letter}: (${handle.name})`);
-        } catch (e) {
-          console.warn(`Failed to restore removable disk ${letter}:`, e);
-          // Clean up if it failed to mount or is inaccessible
-          try {
-            if (mounts.has(mountPoint)) {
-              fs.umount(mountPoint);
-            }
-          } catch (umountErr) {}
-
-          try {
-            if (await existsAsync(mountPoint)) {
-              await fs.promises.rmdir(mountPoint);
-            }
-          } catch (rmdirErr) {}
-
-          await removeDiskHandle(letter);
-          RemovableDiskManager.unmount(letter);
-        }
-      }
-    } catch (e) {
-      console.error("Failed to load persisted removable disks:", e);
-    }
+    // Session-only (round 4): removable disks are NOT restored here.
+    // A visitor can still mount one of their own folders for the
+    // session, but the handle is never saved (see
+    // removable-disk-persistence.js), so no mounted drive survives a
+    // refresh. (This also drops the old restore block, which referenced
+    // an unimported `mounts` in its failure path.)
 
     isInitialized = true;
     window.fs = fs; // Expose for debugging

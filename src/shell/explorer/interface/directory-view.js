@@ -97,9 +97,9 @@ export class DirectoryView {
     let rawFiles = await ShellManager.readdir(path);
 
     rawFiles = rawFiles.filter((f) => f !== ".zen_layout.json");
-    // The drives view shows Faz's two brand drives only — the raw floppy /
-    // hard-disk / CD-ROM mount points stay reachable by typing their
-    // paths, but they are not listed here.
+    // Safety net: the root path is redirected to the Desktop before it
+    // ever renders, but if anything does list it, hide the raw drive
+    // mount points (A:, C:, E:) — there is no drives view in this site.
     if (path === "/") {
       rawFiles = rawFiles.filter((f) => !/^[A-Z]:$/i.test(f));
     }

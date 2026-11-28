@@ -488,32 +488,8 @@ export class FilePicker {
         if (!iconObj) iconObj = ICONS.folder;
         addItem(vItem.name, vPath, iconObj, 1);
 
-        if (vItem.name === "My World") {
-          const drives = await ShellManager.readdir("/");
-          for (const drive of drives) {
-            const drivePath = joinPath("/", drive);
-            const driveIcon =
-              drive === "A:"
-                ? ICONS.disketteDrive
-                : drive === "E:"
-                  ? ICONS.cdDrive
-                  : ICONS.drive;
-            addItem(getDisplayName(drivePath), drivePath, driveIcon, 2);
-            if (currentPath.startsWith(drivePath)) {
-              const relativePath = currentPath
-                .substring(drivePath.length)
-                .split("/")
-                .filter(Boolean);
-              let tempPath = drivePath;
-              for (let i = 0; i < relativePath.length; i++) {
-                tempPath = joinPath(tempPath, relativePath[i]);
-                const icon =
-                  ShellManager.getIconObj(tempPath) || ICONS.folderClosed;
-                addItem(relativePath[i], tempPath, icon, 3 + i);
-              }
-            }
-          }
-        }
+        // No drives are listed under My World — there is no drives view
+        // in this site (28 Nov 2026, Faz).
       }
     }
     return items;

@@ -25,8 +25,8 @@ export function getParentPath(path) {
 /**
  * Extract folder/file name from path
  */
-export function getPathName(path, rootName = "My Computer") {
-    if (path === "/" || path === "My Computer") return rootName;
+export function getPathName(path, rootName = "") {
+    if (path === "/") return rootName;
     const parts = path.split("/").filter(Boolean);
     return parts.pop() || path;
 }
@@ -43,13 +43,13 @@ export function normalizePath(path) {
  * Format path for display in Address Bar
  */
 export function formatPathForDisplay(path) {
-    if (path === "/" || path === "My Computer") return "My Computer";
+    if (path === "/") return "/";
 
     let p = path.replace(/\\/g, "/");
     if (!p.startsWith("/")) p = "/" + p;
 
     const segments = p.split("/").filter(Boolean);
-    if (segments.length === 0) return "My Computer";
+    if (segments.length === 0) return "/";
 
     if (segments[0].match(/^[A-Z]:$/i)) {
         let drivePath = segments[0].toUpperCase();
@@ -66,7 +66,6 @@ export function formatPathForDisplay(path) {
  * Get display name for a path
  */
 export function getDisplayName(path) {
-    if (path === "/" || path === "My Computer") return "My Computer";
     let name = path.split("/").filter(Boolean).pop();
 
     if (name && (name.endsWith(".lnk.json") || name.endsWith(".lnk"))) {
@@ -101,7 +100,7 @@ export function getDriveLabel(path) {
     if (!path) return null;
     const name = getPathName(path);
 
-    if (!name || !name.match(/^[A-Z]:$/i) || path === "My Computer") return null;
+    if (!name || !name.match(/^[A-Z]:$/i)) return null;
 
     if (name.match(/^A:$/i)) {
         return FloppyManager.getLabel() || "3½ Floppy";

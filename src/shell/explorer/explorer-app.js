@@ -32,7 +32,6 @@ import { loadThemesFromZenFS } from '../../system/theme-manager.js';
 import { ControlPanelExtension } from './extensions/control-panel-extension.js';
 import { DesktopExtension } from './extensions/desktop-extension.js';
 import { RecycleBinExtension } from './extensions/recycle-bin-extension.js';
-import { MyComputerExtension } from './extensions/my-computer-extension.js';
 import { InternetExplorerExtension } from './extensions/internet-explorer-extension.js';
 import { isZenFSPath, getZenFSFileUrl } from '../../system/zenfs-utils.js';
 import { getMenuFromZenFS, FAVORITES_PATH } from '../start-menu/start-menu-utils.js';
@@ -42,7 +41,6 @@ import "./explorer.css";
 ShellManager.registerExtension(new ControlPanelExtension());
 ShellManager.registerExtension(new DesktopExtension());
 ShellManager.registerExtension(new RecycleBinExtension());
-ShellManager.registerExtension(new MyComputerExtension());
 ShellManager.registerExtension(new InternetExplorerExtension());
 
 export class ZenExplorerApp extends Application {
@@ -926,7 +924,7 @@ export class ZenExplorerApp extends Application {
   _setupFloppyListener() {
     this._floppyHandler = () => {
       if (this.currentPath.startsWith("/A:") && !mounts.has("/A:")) {
-        this.navigateTo("/");
+        this.navigateTo("/Desktop");
       } else {
         this.navigateTo(this.currentPath, true, true);
       }
@@ -941,7 +939,7 @@ export class ZenExplorerApp extends Application {
   _setupCDListener() {
     this._cdHandler = () => {
       if (this.currentPath.startsWith("/E:") && !mounts.has("/E:")) {
-        this.navigateTo("/");
+        this.navigateTo("/Desktop");
       } else {
         this.navigateTo(this.currentPath, true, true);
       }
@@ -957,7 +955,7 @@ export class ZenExplorerApp extends Application {
     this._removableDiskHandler = () => {
       const driveMatch = this.currentPath.match(/^\/([A-Z]:)/);
       if (driveMatch && !mounts.has(driveMatch[0])) {
-        this.navigateTo("/");
+        this.navigateTo("/Desktop");
       } else {
         this.navigateTo(this.currentPath, true, true);
       }

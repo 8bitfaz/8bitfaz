@@ -2,17 +2,17 @@ import { Application } from '../../system/application.js';
 import { ICONS } from '../../config/icons.js';
 import {
     REELS_PARTNERSHIPS,
-    thumbnailReelRow,
+    largeThumbnailReelStack,
     bindThumbnailReels,
 } from '../../shared/utils/instagram-embed.js';
 
-// Faz's brand partnerships. Same thumbnail treatment as My World: small
-// clickable posters that expand into the full Instagram embed.
+// Faz's brand partnerships. Round 4: the four videos are shown LARGE,
+// one full-width poster after another (not the small thumbnails), each
+// expanding into the full Instagram embed when clicked.
 const partnershipsContent = `
   <div class="faz-partnerships" style="padding: 12px; overflow-y: auto; height: 100%; box-sizing: border-box;">
-    <p style="margin: 0 0 4px;">Some of the brands Faz has worked with. Click a video to watch it.</p>
-    <p style="margin: 0 0 8px; font-size: 11px; color: #404040;">See videos below</p>
-    ${thumbnailReelRow(REELS_PARTNERSHIPS)}
+    <p style="margin: 0 0 12px;">Some of the brands I've worked with. Click a video to watch it.</p>
+    ${largeThumbnailReelStack(REELS_PARTNERSHIPS)}
     <p style="margin: 12px 0 0;">Want to work together? Email <a href="mailto:hello@8bitfaz.com">hello@8bitfaz.com</a>.</p>
   </div>
 `;

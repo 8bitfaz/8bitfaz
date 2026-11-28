@@ -28,23 +28,6 @@ for (const key in appRegistry) {
 
 const systemApps = [
   {
-    id: "my-computer",
-    title: "My Computer",
-    description: "Browse the files and folders on your computer.",
-    get icon() {
-      return getIcon("myComputer");
-    },
-    action: {
-      type: "function",
-      handler: () => {
-        window.System.launchApp("explorer", {
-          filePath: "/",
-          windowId: "my-computer",
-        });
-      },
-    },
-  },
-  {
     id: "internet-explorer",
     title: "Internet Explorer",
     description: "Browse the web.", category: "",

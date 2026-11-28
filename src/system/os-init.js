@@ -26,12 +26,20 @@ import { initScreenManager } from "./screen-manager.js";
 import { DOSShell } from "./dos-shell.js";
 import { fs, mounts } from "@zenfs/core";
 import { initFileSystem } from "./zenfs-init.js";
+import { clearVisitorState, deleteLegacyDatabases } from "./session-only.js";
 import { existsAsync } from "./zenfs-utils.js";
 import { RecycleBinManager } from "../shell/explorer/file-operations/recycle-bin-manager.js";
 import { appManager } from "./app-manager.js";
 import { WindowManager } from "./window-manager.js";
 
 export async function initializeOS() {
+  // Session-only (round 4): wipe anything a previous visit changed
+  // before any system reads it — localStorage settings first, then
+  // the legacy IndexedDB databases. The C: drive itself is in-memory
+  // now (see zenfs-init.js), so it starts fresh on every load.
+  clearVisitorState();
+  await deleteLegacyDatabases();
+
   const isMSDOSMode = window.location.hash === "#msdos";
 
   // Initialize Window Management System
