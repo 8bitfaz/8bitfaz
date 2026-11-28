@@ -233,15 +233,15 @@ export class ZenExplorerApp extends Application {
             const vPath = vItem.target && !vItem.target.startsWith("launch:") ? vItem.target : joinPath("/Desktop", vItem.name);
             let iconObj = vItem.icon;
             if (!iconObj) {
-              if (vItem.name === "My Computer") iconObj = await getThemedIconObj("computer");
+              if (vItem.name === "My World") iconObj = await getThemedIconObj("computer");
               else if (vItem.name === "Recycle Bin") iconObj = await getThemedIconObj("recycle", await RecycleBinManager.isEmpty("/Recycle Bin"));
             }
             if (!iconObj) iconObj = ICONS.folder;
 
             addItem(vItem.name, vPath, iconObj, 1);
 
-            if (vItem.name === "My Computer") {
-              // 3. My Computer children (Faz's brand drives only)
+            if (vItem.name === "My World") {
+              // 3. My World children (Faz's brand drives only)
               const drives = (await ShellManager.readdir("/")).filter(
                 (d) => !/^[A-Z]:$/i.test(d),
               );
@@ -444,24 +444,8 @@ export class ZenExplorerApp extends Application {
    * @private
    */
   _setupEventListeners() {
-    this.iconContainer.addEventListener("dblclick", (e) => {
-      const icon = e.target.closest(".explorer-icon");
-      if (icon) {
-        const path = icon.getAttribute("data-path");
-        const type = icon.getAttribute("data-type");
-
-        if (RecycleBinManager.isRecycledItemPath(path)) {
-          PropertiesManager.show([path]);
-          return;
-        }
-
-        if (type === "directory") {
-          this.navigateTo(path);
-        } else {
-          this.openFile(icon);
-        }
-      }
-    });
+    // Single-click to open is handled per icon by DirectoryView (round 3);
+    // the old container double-click handler is gone on purpose.
 
     // Keyboard shortcuts
     this.win.element.addEventListener("keydown", (e) =>
@@ -630,6 +614,30 @@ export class ZenExplorerApp extends Application {
   }
 
   async navigateTo(path, isHistoryNav = false, skipMRU = false) {
+    // Round 3: "My World" opens the main window, it is not a folder.
+    if (path === "/Desktop/My World") {
+      launchApp("about-faz");
+      return;
+    }
+    // Round 3: "Freelance Productions and Consultations" opens its own
+    // window, it is not a folder.
+    if (path === "/Desktop/Freelance Productions and Consultations") {
+      launchApp("freelance-work");
+      return;
+    }
+    // Round 3: the brand folders open their Instagram profiles in a new
+    // tab instead of a folder window. Labels are the Instagram handles.
+    const brandInstagram = {
+      "/Desktop/@food.i.cant.read": "https://www.instagram.com/food.i.cant.read/",
+      "/Desktop/@8bitfaz": "https://instagram.com/8bitfaz",
+      "/C:/WINDOWS/Desktop/@food.i.cant.read":
+        "https://www.instagram.com/food.i.cant.read/",
+      "/C:/WINDOWS/Desktop/@8bitfaz": "https://instagram.com/8bitfaz",
+    };
+    if (brandInstagram[path]) {
+      window.open(brandInstagram[path], "_blank", "noopener");
+      return;
+    }
     const result = await this.navController.navigateTo(
       path,
       isHistoryNav,
@@ -675,8 +683,8 @@ export class ZenExplorerApp extends Application {
       layout.positions = {};
     } else {
       // Update absolute positions in a grid
-      const gridX = 75;
-      const gridY = 85;
+      const gridX = 104;
+      const gridY = 116;
       const containerWidth = this.iconContainer.clientWidth || 640;
       const cols = Math.floor(containerWidth / gridX) || 1;
 

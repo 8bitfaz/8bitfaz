@@ -6,6 +6,15 @@ import { SPECIAL_FOLDER_PATHS } from "../../config/special-folders.js";
 import "./flashplayer.css";
 import { isZenFSPath, getZenFSFileAsBlob } from '../../system/zenfs-utils.js';
 
+const GAME_TITLES = {
+  "games/line-rider.swf": "Line Rider",
+  "games/qwop.swf": "QWOP (Keyboard needed)",
+  "games/helicopter-game.swf": "Helicopter Game",
+  "games/n.swf": "N (Keyboard needed)",
+  "games/bloons.swf": "Bloons",
+  "games/fancy-pants-world-1.swf": "Fancy Pants (Keyboard needed)",
+};
+
 export class FlashPlayerApp extends Application {
   static config = {
     id: "flash-player",
@@ -14,6 +23,8 @@ export class FlashPlayerApp extends Application {
     width: 550,
     height: 400,
     resizable: true,
+    // Round 3: several games can be open at once, each in its own window.
+    isSingleton: false,
   };
 
   constructor(config) {
@@ -21,7 +32,11 @@ export class FlashPlayerApp extends Application {
     this.player = null;
   }
 
-  _createWindow() {
+  _createWindow(filePath) {
+    // Per-game window title (keyboard-needed games say so in the title).
+    if (filePath && typeof filePath === "string" && GAME_TITLES[filePath]) {
+      this.title = GAME_TITLES[filePath];
+    }
     this.win = new $Window({
       title: this.title,
       outerWidth: this.width,

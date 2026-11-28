@@ -18,12 +18,6 @@ export class ControlPanelExtension {
         description: "Customize your display settings.",
       },
       {
-        id: "themes",
-        name: "Desktop Themes",
-        appId: "desktop-themes",
-        description: "Customize your desktop's appearance.",
-      },
-      {
         id: "sounds",
         name: "Sound",
         appId: "sound-scheme-explorer",

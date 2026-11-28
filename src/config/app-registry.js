@@ -22,16 +22,16 @@ export const appRegistry = {
   "about-faz": {
     config: {
         id: "about-faz",
-        title: "About 8bitfaz",
-        description: "All about Faz — digital producer, illustrator, comedian.",
+        title: "My World",
+        description: "All about Faz — his world, his videos, his work.",
         icon: ICONS.about, category: "",
         width: 640,
         height: 560,
         resizable: true,
         isSingleton: true,
         tips: [
-            "Double-click the Food I Can't Read folder on the desktop to find Faz's food show.",
-            "Open Videos from the desktop to watch Faz's latest reels.",
+            "Click the Food I Can't Read folder on the desktop to open Faz's food show on Instagram.",
+            "Open Partnerships from the desktop to see Faz's brand work.",
         ],
     },
     importApp: () => import("../apps/about-faz/about-faz-app.js")
@@ -74,19 +74,6 @@ export const appRegistry = {
   },
     importApp: () => import("../apps/defrag/defrag-app.js")
   },
-  "desktop-themes": {
-    config: {
-    id: "desktop-themes",
-    title: "Desktop Themes",
-    description: "Customize your desktop's appearance.",
-    icon: ICONS.desktopthemes,
-    width: 550,
-    height: 500,
-    resizable: false,
-    isSingleton: true,
-  },
-    importApp: () => import("../apps/desktop-themes/desktop-themes-app.js")
-  },
   "display-properties": {
     config: {
     id: "display-properties",
@@ -122,6 +109,8 @@ export const appRegistry = {
     width: 550,
     height: 400,
     resizable: true,
+    // Round 3: several games can be open at once, each in its own window.
+    isSingleton: false,
   },
     importApp: () => import("../apps/flash-player/flash-player-app.js")
   },
@@ -135,6 +124,22 @@ export const appRegistry = {
     icon: ICONS.freecell, category: "Accessories/Games",
   },
     importApp: () => import("../apps/freecell/free-cell-app.js")
+  },
+  "freelance-work": {
+    config: {
+        id: "freelance-work",
+        title: "Freelance Productions and Consultations",
+        description: "Faz's freelance production and consultancy work.",
+        icon: ICONS.briefcase, category: "",
+        width: 640,
+        height: 560,
+        resizable: true,
+        isSingleton: true,
+        tips: [
+            "Read about Faz's freelance work — Moomin, A View from a Bridge, Mona Chalabi and more.",
+        ],
+    },
+    importApp: () => import("../apps/freelance-work/freelance-work-app.js")
   },
   "help": {
     config: {
@@ -220,6 +225,22 @@ export const appRegistry = {
     },
     importApp: () => import("../apps/paint/paint-app.js")
   },
+  "partnerships": {
+    config: {
+        id: "partnerships",
+        title: "Partnerships",
+        description: "Faz's brand partnerships — Skyscanner, Subwaytakes, Nothing and Japan Eat.",
+        icon: ICONS.handshake, category: "",
+        width: 640,
+        height: 560,
+        resizable: true,
+        isSingleton: true,
+        tips: [
+            "Click a video thumbnail to watch the partnership reel.",
+        ],
+    },
+    importApp: () => import("../apps/partnerships/partnerships-app.js")
+  },
   "pinball": {
     config: {
     id: "pinball",
@@ -299,22 +320,6 @@ export const appRegistry = {
         ],
     },
     importApp: () => import("../apps/tip-of-the-day/tip-of-the-day-app.js")
-  },
-  "videos": {
-    config: {
-        id: "videos",
-        title: "Videos",
-        description: "Faz's latest reels from @8bitfaz and @food.i.cant.read.",
-        icon: ICONS.mediaPlayer, category: "",
-        width: 680,
-        height: 620,
-        resizable: true,
-        isSingleton: true,
-        tips: [
-            "Open Videos from the desktop to watch Faz's latest reels from both accounts.",
-        ],
-    },
-    importApp: () => import("../apps/videos/videos-app.js")
   },
   "webamp": {
     config: {

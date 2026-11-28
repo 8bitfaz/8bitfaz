@@ -17,13 +17,13 @@ export class MyComputerExtension {
       {
         name: "Food I Can't Read (D:)",
         icon: ICONS.drive,
-        target: "/Desktop/Food I Can't Read",
+        target: "/Desktop/@food.i.cant.read",
         isDirectory: true,
       },
       {
         name: "8bitfaz (E:)",
         icon: ICONS.drive,
-        target: "/Desktop/8bitfaz",
+        target: "/Desktop/@8bitfaz",
         isDirectory: true,
       },
     ];

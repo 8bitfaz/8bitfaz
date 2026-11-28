@@ -20,7 +20,7 @@ export class FilePicker {
     this.options = {
       title: "Open",
       mode: "open", // 'open' or 'save'
-      initialPath: "/C:/My Documents",
+      initialPath: "/C:/Freelance Productions and Consultations",
       fileTypes: [{ label: "All Files (*.*)", extensions: ["*"] }],
       suggestedName: "",
       ...options,
@@ -477,7 +477,7 @@ export class FilePicker {
             : joinPath("/Desktop", vItem.name);
         let iconObj = vItem.icon;
         if (!iconObj) {
-          if (vItem.name === "My Computer")
+          if (vItem.name === "My World")
             iconObj = await getThemedIconObj("computer");
           else if (vItem.name === "Recycle Bin")
             iconObj = await getThemedIconObj(
@@ -488,7 +488,7 @@ export class FilePicker {
         if (!iconObj) iconObj = ICONS.folder;
         addItem(vItem.name, vPath, iconObj, 1);
 
-        if (vItem.name === "My Computer") {
+        if (vItem.name === "My World") {
           const drives = await ShellManager.readdir("/");
           for (const drive of drives) {
             const drivePath = joinPath("/", drive);

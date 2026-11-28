@@ -260,7 +260,7 @@ export class MenuBarBuilder {
           const targets =
             selectedPaths.length > 0 ? selectedPaths : [this.app.currentPath];
           const isMyComputerSelected = targets.some(
-            (p) => p === "/" || p === "/Desktop/My Computer",
+            (p) => p === "/" || p === "/Desktop/My World",
           );
 
           if (isMyComputerSelected) {

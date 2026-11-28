@@ -1,98 +1,88 @@
-import { launchApp } from '../system/app-manager.js';
-import { ShowRunDialog } from '../shell/run-dialog.js';
+// Round 3: the Start menu holds ONLY Faz's social links and email —
+// nothing else (no Programs, Favorites, Documents, Settings, Find,
+// Help, Run, Log Off or Shut Down).
+// 9 items: the original 6 plus Food I Can't Read YouTube (verified
+// 28 Nov 2026), Hossam Fazulla on LinkedIn and Hossam Fazulla on
+// Facebook (both added 28 Nov 2026). All URLs verified — never guess one.
 import { ICONS } from './icons.js';
-import { START_MENU_PATH, FAVORITES_PATH } from '../shell/start-menu/start-menu-utils.js';
 
 const startMenuConfig = [
   {
-    label: "Programs",
-    icon: ICONS.programs[32],
-    isDynamic: true,
-    path: START_MENU_PATH,
-    submenu: [
-      {
-        id: "startup-folder",
-        label: "StartUp",
-        icon: ICONS.programs[16],
-        submenu: [],
-      },
-    ],
+    label: "Food I Can't Read Instagram",
+    icon: ICONS.socialInstagram[32],
+    action: () =>
+      window.open(
+        "https://www.instagram.com/food.i.cant.read/",
+        "_blank",
+        "noopener",
+      ),
   },
   {
-    label: "Favorites",
-    icon: ICONS.favorites[32],
-    isDynamic: true,
-    path: FAVORITES_PATH,
-    submenu: [
-      {
-        label: "8bitfaz on Instagram",
-        icon: ICONS.htmlFile[16],
-        url: "https://instagram.com/8bitfaz",
-        action: () => window.open("https://instagram.com/8bitfaz", "_blank", "noopener"),
-      },
-      {
-        label: "8bitfaz on TikTok",
-        icon: ICONS.htmlFile[16],
-        url: "https://www.tiktok.com/@8bitfaz",
-        action: () => window.open("https://www.tiktok.com/@8bitfaz", "_blank", "noopener"),
-      },
-      {
-        label: "Food I Can't Read on Instagram",
-        icon: ICONS.htmlFile[16],
-        url: "https://www.instagram.com/food.i.cant.read/",
-        action: () => window.open("https://www.instagram.com/food.i.cant.read/", "_blank", "noopener"),
-      },
-      {
-        label: "Food I Can't Read on TikTok",
-        icon: ICONS.htmlFile[16],
-        url: "https://www.tiktok.com/@food.i.cant.read",
-        action: () => window.open("https://www.tiktok.com/@food.i.cant.read", "_blank", "noopener"),
-      },
-      {
-        label: "Email Faz",
-        icon: ICONS.htmlFile[16],
-        url: "mailto:hello@8bitfaz.com",
-        action: () => window.open("mailto:hello@8bitfaz.com", "_blank", "noopener"),
-      },
-    ],
+    label: "Food I Can't Read Tiktok",
+    icon: ICONS.socialTiktok[32],
+    action: () =>
+      window.open(
+        "https://www.tiktok.com/@food.i.cant.read",
+        "_blank",
+        "noopener",
+      ),
   },
   {
-    label: "Documents",
-    icon: ICONS.documents[32],
-    submenu: [
-      {
-        label: "My Documents",
-        icon: ICONS.folder[16],
-        action: () =>
-          launchApp("explorer", "/C:/My Documents"),
-      },
-    ],
+    label: "Food I Can't Read Facebook",
+    icon: ICONS.socialFacebook[32],
+    action: () =>
+      window.open(
+        "https://www.facebook.com/people/Food-I-Cant-Read/61585289043346/",
+        "_blank",
+        "noopener",
+      ),
   },
   {
-    label: "Settings",
-    icon: ICONS.settings[32],
-    submenu: [
-      {
-        label: "Control Panel",
-        icon: ICONS.controlPanel[16],
-        action: () => launchApp("control-panel"),
-      },
-    ],
+    label: "Food I Can't Read Youtube",
+    icon: ICONS.socialYoutube[32],
+    action: () =>
+      window.open(
+        "https://www.youtube.com/@FoodICantRead",
+        "_blank",
+        "noopener",
+      ),
   },
   {
-    label: "Find",
-    icon: ICONS.find[32],
-    submenu: [],
+    label: "8bitfaz Instagram",
+    icon: ICONS.socialInstagram[32],
+    action: () =>
+      window.open("https://instagram.com/8bitfaz", "_blank", "noopener"),
   },
   {
-    label: "Help",
-    icon: ICONS.help[32],
-    action: () => launchApp("help"),
+    label: "8bitfaz Tiktok",
+    icon: ICONS.socialTiktok[32],
+    action: () =>
+      window.open("https://www.tiktok.com/@8bitfaz", "_blank", "noopener"),
   },
   {
-    label: "Run",
-    icon: ICONS.run[32],
-    action: () => ShowRunDialog(),
+    label: "Hossam Fazulla LinkedIn",
+    icon: ICONS.socialLinkedin[32],
+    action: () =>
+      window.open(
+        "https://www.linkedin.com/in/hossam-fazulla-79b5656b",
+        "_blank",
+        "noopener",
+      ),
+  },
+  {
+    label: "Hossam Fazulla Facebook",
+    icon: ICONS.socialFacebook[32],
+    action: () =>
+      window.open(
+        "https://www.facebook.com/hossamfaz",
+        "_blank",
+        "noopener",
+      ),
+  },
+  {
+    label: "Get in touch",
+    icon: ICONS.mailMenu[32],
+    action: () => window.open("mailto:hello@8bitfaz.com", "_blank", "noopener"),
   },
 ];
 

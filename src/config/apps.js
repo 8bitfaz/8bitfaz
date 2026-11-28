@@ -139,7 +139,7 @@ const systemApps = [
   },
   {
     id: "my-documents",
-    title: "My Documents",
+    title: "Freelance Productions and Consultations",
     description: "A common repository for documents.",
     get icon() {
       return getIcon("folder");

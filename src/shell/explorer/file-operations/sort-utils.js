@@ -7,11 +7,19 @@ import { getAssociation } from '../../../system/directory.js';
 
 export function sortFileInfos(fileInfos, sortBy, path, order = []) {
   const VIRTUAL_ORDER = [
-    "My Computer",
-    "My Documents",
+    "My World",
+    "Freelance Productions and Consultations",
     "Internet Explorer",
     "Recycle Bin",
   ];
+
+  // Desktop order (Faz's spec, 28 Nov 2026): the grid fills down columns,
+  // 6 rows per column on desktop and phone alike, so the full order is
+  // pinned here. Column 1: My World, @food.i.cant.read, @8bitfaz, Games,
+  // Winamp, Internet Explorer. Column 2: Partnerships, Freelance
+  // Productions and Consultations, Contact Faz, Recycle Bin, Notepad,
+  // Paint. The last four keep their previous relative order.
+  const DESKTOP_ORDER = ["My World", "@food.i.cant.read", "@8bitfaz", "Games", "Winamp", "Internet Explorer", "Partnerships", "Freelance Productions and Consultations", "Contact Faz", "Recycle Bin", "Notepad", "Paint"];
 
   const getOrderIndex = (name) => {
     const index = order.indexOf(name);
@@ -19,6 +27,19 @@ export function sortFileInfos(fileInfos, sortBy, path, order = []) {
   };
 
   const sortFn = (a, b) => {
+    // Desktop top order (applies to virtual items and real folders alike)
+    if (path === "/Desktop" || path === "/C:/WINDOWS/Desktop") {
+      // Shortcuts sort by their file name ("Winamp.lnk.json") but the order
+      // list uses display names, so strip the suffix before matching.
+      const stripLnk = (n) => n.replace(/\.lnk\.json$/i, "").replace(/\.lnk$/i, "");
+      const dA = DESKTOP_ORDER.indexOf(stripLnk(a.name));
+      const dB = DESKTOP_ORDER.indexOf(stripLnk(b.name));
+      if (dA !== -1 || dB !== -1) {
+        if (dA !== -1 && dB !== -1) return dA - dB;
+        return dA !== -1 ? -1 : 1;
+      }
+    }
+
     // Special priority for specific virtual icons (regardless of sort method or order)
     const indexA = VIRTUAL_ORDER.indexOf(a.name);
     const indexB = VIRTUAL_ORDER.indexOf(b.name);

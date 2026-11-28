@@ -7,6 +7,7 @@ import { renderFileIcon, getThemedIconObj } from './file-icon-renderer.js';
 import { ICONS } from '../../../config/icons.js';
 import { getAssociation } from '../../../system/directory.js';
 import { RecycleBinManager } from '../file-operations/recycle-bin-manager.js';
+import { PropertiesManager } from '../file-operations/properties-manager.js';
 import UndoManager from '../file-operations/undo-manager.js';
 import ClipboardManager from '../file-operations/clipboard-manager.js';
 import { ShellManager } from '../extensions/shell-manager.js';
@@ -25,6 +26,27 @@ export class DirectoryView {
     this._isRenaming = false;
     this.lastSelectedIcon = null;
     this.selectionTimestamp = 0;
+  }
+
+  /**
+   * Open an icon on a single click (round 3): folders navigate,
+   * files open via their association — the same behaviour the old
+   * double-click handler in explorer-app.js used to provide.
+   */
+  _openIcon(iconEl) {
+    const path = iconEl.getAttribute("data-path");
+    const type = iconEl.getAttribute("data-type");
+
+    if (RecycleBinManager.isRecycledItemPath(path)) {
+      PropertiesManager.show([path]);
+      return;
+    }
+
+    if (type === "directory") {
+      this.app.navigateTo(path);
+    } else {
+      this.app.openFile(iconEl);
+    }
   }
 
   async updateUIForPath(path) {
@@ -75,7 +97,7 @@ export class DirectoryView {
     let rawFiles = await ShellManager.readdir(path);
 
     rawFiles = rawFiles.filter((f) => f !== ".zen_layout.json");
-    // My Computer shows Faz's two brand drives only — the raw floppy /
+    // The drives view shows Faz's two brand drives only — the raw floppy /
     // hard-disk / CD-ROM mount points stay reachable by typing their
     // paths, but they are not listed here.
     if (path === "/") {
@@ -200,11 +222,15 @@ export class DirectoryView {
           }
           this.app.iconManager.configureIcon(tr);
           tr.addEventListener("click", (e) => {
+            // Single-click to open (round 3). The old click-twice-to-rename
+            // behaviour is gone; rename stays on F2 / the context menu.
             if (this._isRenaming) return;
-            if (this.lastSelectedIcon === tr && Date.now() - this.selectionTimestamp > 500) {
-              this.enterRenameMode(tr);
-              e.stopPropagation();
+            if (tr._dragJustEnded) {
+              tr._dragJustEnded = false;
+              return;
             }
+            this._openIcon(tr);
+            e.stopPropagation();
           });
           tbody.appendChild(tr);
         } catch (e) {}
@@ -221,11 +247,15 @@ export class DirectoryView {
         const iconDiv = await renderFileIcon(file, fullPath, isDir, { metadata, recycleBinEmpty, stat: fileStat });
         this.app.iconManager.configureIcon(iconDiv);
         iconDiv.addEventListener("click", (e) => {
+          // Single-click to open (round 3). The old click-twice-to-rename
+          // behaviour is gone; rename stays on F2 / the context menu.
           if (this._isRenaming) return;
-          if (this.lastSelectedIcon === iconDiv && Date.now() - this.selectionTimestamp > 500) {
-            this.enterRenameMode(iconDiv);
-            e.stopPropagation();
+          if (iconDiv._dragJustEnded) {
+            iconDiv._dragJustEnded = false;
+            return;
           }
+          this._openIcon(iconDiv);
+          e.stopPropagation();
         });
 
         if (isIconView && !layout.autoArrange) {
@@ -234,8 +264,8 @@ export class DirectoryView {
             iconDiv.style.left = `${layout.positions[file].x}px`;
             iconDiv.style.top = `${layout.positions[file].y}px`;
           } else {
-            const gridX = 75;
-            const gridY = 85;
+            const gridX = 104;
+            const gridY = 116;
             const cols = Math.floor(this.app.iconContainer.clientWidth / gridX) || 1;
             const index = icons.length;
             const x = (index % cols) * gridX + 10;
@@ -258,8 +288,8 @@ export class DirectoryView {
       if (isIconView && !layout.autoArrange) {
         const left = parseInt(icon.style.left) || 0;
         const top = parseInt(icon.style.top) || 0;
-        maxRight = Math.max(maxRight, left + 75);
-        maxBottom = Math.max(maxBottom, top + 90);
+        maxRight = Math.max(maxRight, left + 104);
+        maxBottom = Math.max(maxBottom, top + 120);
       }
     });
     if (isIconView && !layout.autoArrange) {

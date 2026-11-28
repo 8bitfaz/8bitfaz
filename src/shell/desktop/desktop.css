@@ -79,8 +79,13 @@ html {
     overflow: hidden;
     display: grid;
     grid-auto-flow: column;
-    grid-template-rows: repeat(auto-fill, 80px);
-    grid-auto-columns: 75px;
+    /* Faz's desktop layout (28 Nov 2026): exactly 6 rows per column, so
+       the specified icon order (see DESKTOP_ORDER in sort-utils.js) lands
+       the same on desktop and phone — column 1 starts My World, column 2
+       starts Partnerships. auto-fill would give taller screens more rows
+       and push Partnerships out of the top of column 2. */
+    grid-template-rows: repeat(6, 116px);
+    grid-auto-columns: 104px;
     gap: 0;
     align-content: start;
     padding: 5px;
@@ -100,6 +105,8 @@ html {
 .desktop .explorer-icon .icon-label {
     white-space: normal;
     word-break: break-word;
+    font-size: 13px;
+    line-height: 1.25;
 }
 
 /* Advanced Icon Selection Highlight using background-blend-mode */

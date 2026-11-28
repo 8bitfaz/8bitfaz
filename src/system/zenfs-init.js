@@ -100,13 +100,11 @@ export async function initFileSystem(onProgress) {
 
     // Add default shortcuts to Desktop
     const defaultShortcuts = [
-      { name: "sheep.lnk.json", appId: "esheep" },
       { name: "Winamp.lnk.json", appId: "webamp" },
-      { name: "Desktop Themes.lnk.json", appId: "desktop-themes" },
       { name: "Notepad.lnk.json", appId: "notepad" },
       { name: "Paint.lnk.json", appId: "paint" },
-      { name: "About 8bitfaz.lnk.json", appId: "about-faz" },
-      { name: "Videos.lnk.json", appId: "videos" },
+      // Faz's brand partnerships, in their own window.
+      { name: "Partnerships.lnk.json", appId: "partnerships" },
       // Faz's email, front and centre on the desktop.
       { name: "Contact Faz.lnk.json", url: "mailto:hello@8bitfaz.com" },
     ];
@@ -134,72 +132,64 @@ export async function initFileSystem(onProgress) {
       { name: "Solitaire.lnk.json", appId: "solitaire" },
       { name: "Spider Solitaire.lnk.json", appId: "spider-solitaire" },
       { name: "FreeCell.lnk.json", appId: "freecell" },
+      // Faz's Flash games (Ruffle). Keyboard-needed games say so in the title.
+      { name: "Line Rider.lnk.json", appId: "flash-player", args: "games/line-rider.swf" },
+      { name: "QWOP (Keyboard needed).lnk.json", appId: "flash-player", args: "games/qwop.swf" },
+      { name: "Helicopter Game.lnk.json", appId: "flash-player", args: "games/helicopter-game.swf" },
+      { name: "N (Keyboard needed).lnk.json", appId: "flash-player", args: "games/n.swf" },
+      { name: "Bloons.lnk.json", appId: "flash-player", args: "games/bloons.swf" },
+      { name: "Fancy Pants (Keyboard needed).lnk.json", appId: "flash-player", args: "games/fancy-pants-world-1.swf" },
     ];
 
     for (const game of games) {
       const lnkPath = `${gamesPath}/${game.name}`;
       if (!(await existsAsync(lnkPath))) {
-        await fs.promises.writeFile(
-          lnkPath,
-          JSON.stringify(
-            {
-              type: "shortcut",
-              appId: game.appId,
-            },
-            null,
-            2,
-          ),
-        );
+        const data = { type: "shortcut", appId: game.appId };
+        if (game.args) data.args = game.args;
+        if (game.icon) data.icon = game.icon;
+        await fs.promises.writeFile(lnkPath, JSON.stringify(data, null, 2));
       }
     }
 
-    // Faz's brand folders on the Desktop. Each one holds internet shortcuts
-    // to his Instagram and TikTok (they open in a new browser tab).
-    // The Food I Can't Read folder shows his real logo as its icon
-    // (see DesktopExtension.getIconObj).
-    const brandFolders = [
-      {
-        name: "8bitfaz",
-        links: [
-          { name: "Instagram.lnk.json", url: "https://instagram.com/8bitfaz" },
-          { name: "TikTok.lnk.json", url: "https://www.tiktok.com/@8bitfaz" },
-        ],
-      },
-      {
-        name: "Food I Can't Read",
-        links: [
-          { name: "Instagram.lnk.json", url: "https://www.instagram.com/food.i.cant.read/" },
-          { name: "TikTok.lnk.json", url: "https://www.tiktok.com/@food.i.cant.read" },
-        ],
-      },
-    ];
+    // Game credits — who made the Flash games in this folder.
+    const creditsPath = `${gamesPath}/Game credits.txt`;
+    if (!(await existsAsync(creditsPath))) {
+      await fs.promises.writeFile(
+        creditsPath,
+        [
+          "Flash games — credits",
+          "",
+          "Line Rider (2006) — Boštjan Čadež",
+          "QWOP (2008) — Bennett Foddy",
+          "Helicopter Game (2004)",
+          "N, The Way of the Ninja (2004) — Metanet Software",
+          "Bloons (2007) — Ninja Kiwi",
+          "Fancy Pants Adventures: World 1 (2006) — Brad Borne",
+          "",
+          "The games run here with Ruffle, the open-source Flash Player emulator.",
+        ].join("\n"),
+      );
+    }
+
+    // Faz's brand folders on the Desktop. Each one opens its Instagram
+    // profile in a new browser tab (see DesktopExtension.onOpen) — the
+    // folders themselves hold no links any more. Labels are the Instagram
+    // handles. The @food.i.cant.read folder shows his real logo as its
+    // icon (see DesktopExtension.getIconObj).
+    const brandFolders = [{ name: "@8bitfaz" }, { name: "@food.i.cant.read" }];
 
     for (const folder of brandFolders) {
       const folderPath = `/C:/WINDOWS/Desktop/${folder.name}`;
       if (!(await existsAsync(folderPath))) {
         await fs.promises.mkdir(folderPath);
       }
-      for (const link of folder.links) {
-        const lnkPath = `${folderPath}/${link.name}`;
-        if (!(await existsAsync(lnkPath))) {
-          await fs.promises.writeFile(
-            lnkPath,
-            JSON.stringify(
-              {
-                type: "shortcut",
-                url: link.url,
-              },
-              null,
-              2,
-            ),
-          );
-        }
-      }
     }
 
-    // Ensure My Documents directory exists
-    if (!(await existsAsync("/C:/My Documents"))) {
-      await fs.promises.mkdir("/C:/My Documents");
+    // Ensure the Freelance Productions and Consultations folder exists
+    // on C: (renamed from My Documents). Its content lives in the
+    // freelance-work app window; this folder holds any files of his.
+    if (!(await existsAsync("/C:/Freelance Productions and Consultations"))) {
+      await fs.promises.mkdir("/C:/Freelance Productions and Consultations");
     }
 
     // Ensure Games directory exists on C:
@@ -296,6 +286,113 @@ export async function initFileSystem(onProgress) {
             2,
           ),
         );
+      }
+    }
+
+    // Round 3 one-time migration (flag file: /C:/.round3_migrated).
+    // Cleans up the old desktop for returning visitors: drops the saved
+    // desktop layout so the new icon order applies, removes the deleted
+    // Themes / Videos / About shortcuts and the old Instagram links
+    // inside the brand folders, and moves My Documents (or My Other Work)
+    // into Freelance Productions and Consultations.
+    if (!(await existsAsync("/C:/.round3_migrated"))) {
+      const rmIfExists = async (path) => {
+        try {
+          if (await existsAsync(path)) await fs.promises.unlink(path);
+        } catch (e) {
+          console.warn(`Round 3 migration: could not remove ${path}:`, e);
+        }
+      };
+      await rmIfExists("/C:/WINDOWS/Desktop.zen_layout.json");
+      await rmIfExists("/C:/WINDOWS/Desktop/Desktop Themes.lnk.json");
+      await rmIfExists("/C:/WINDOWS/Desktop/Videos.lnk.json");
+      await rmIfExists("/C:/WINDOWS/Desktop/About 8bitfaz.lnk.json");
+      for (const folder of ["8bitfaz", "Food I Can't Read"]) {
+        await rmIfExists(`/C:/WINDOWS/Desktop/${folder}/Instagram.lnk.json`);
+        await rmIfExists(`/C:/WINDOWS/Desktop/${folder}/TikTok.lnk.json`);
+      }
+      // Move the old My Documents folder (or My Other Work, if that
+      // intermediate name was ever used) into Freelance Productions and
+      // Consultations, if present.
+      for (const oldFolder of ["/C:/My Documents", "/C:/My Other Work"]) {
+        try {
+          if (await existsAsync(oldFolder)) {
+            if (!(await existsAsync("/C:/Freelance Productions and Consultations"))) {
+              await fs.promises.mkdir("/C:/Freelance Productions and Consultations");
+            }
+            const children = await fs.promises.readdir(oldFolder);
+            for (const child of children) {
+              try {
+                await fs.promises.rename(
+                  `${oldFolder}/${child}`,
+                  `/C:/Freelance Productions and Consultations/${child}`,
+                );
+              } catch (e) {
+                console.warn(`Round 3 migration: could not move ${child}:`, e);
+              }
+            }
+            try {
+              await fs.promises.rmdir(oldFolder);
+            } catch (e) {
+              console.warn(`Round 3 migration: could not remove old ${oldFolder}:`, e);
+            }
+          }
+        } catch (e) {
+          console.warn(`Round 3 migration: ${oldFolder} move failed:`, e);
+        }
+      }
+      try {
+        await fs.promises.writeFile("/C:/.round3_migrated", "done");
+      } catch (e) {
+        console.warn("Round 3 migration: could not write flag file:", e);
+      }
+    }
+
+    // Brand folder labels migration (flag file: /C:/.brand_labels_migrated).
+    // The desktop brand folders were renamed to their Instagram handles
+    // ("8bitfaz" -> "@8bitfaz", "Food I Can't Read" -> "@food.i.cant.read").
+    // Returning visitors still have the old folder names in their saved
+    // filesystem, so rename them in place (keeping any files inside).
+    if (!(await existsAsync("/C:/.brand_labels_migrated"))) {
+      const brandRenames = [
+        ["/C:/WINDOWS/Desktop/8bitfaz", "/C:/WINDOWS/Desktop/@8bitfaz"],
+        ["/C:/WINDOWS/Desktop/Food I Can't Read", "/C:/WINDOWS/Desktop/@food.i.cant.read"],
+      ];
+      for (const [oldPath, newPath] of brandRenames) {
+        try {
+          if ((await existsAsync(oldPath)) && !(await existsAsync(newPath))) {
+            await fs.promises.rename(oldPath, newPath);
+          }
+        } catch (e) {
+          console.warn(`Brand labels migration: could not rename ${oldPath}:`, e);
+        }
+      }
+      try {
+        await fs.promises.writeFile("/C:/.brand_labels_migrated", "done");
+      } catch (e) {
+        console.warn("Brand labels migration: could not write flag file:", e);
+      }
+    }
+
+    // Sheep desktop icon removal (flag file: /C:/.sheep_icon_removed).
+    // The eSheep pet still auto-starts (profiles.js startup list and the
+    // StartUp folder shortcut are untouched), but the "sheep" desktop
+    // icon is redundant, so remove the saved desktop shortcut for
+    // returning visitors. New visitors never get it (dropped from the
+    // default shortcuts above).
+    if (!(await existsAsync("/C:/.sheep_icon_removed"))) {
+      try {
+        const sheepDesktopPath = "/C:/WINDOWS/Desktop/sheep.lnk.json";
+        if (await existsAsync(sheepDesktopPath)) {
+          await fs.promises.unlink(sheepDesktopPath);
+        }
+      } catch (e) {
+        console.warn("Sheep icon removal: could not remove desktop shortcut:", e);
+      }
+      try {
+        await fs.promises.writeFile("/C:/.sheep_icon_removed", "done");
+      } catch (e) {
+        console.warn("Sheep icon removal: could not write flag file:", e);
       }
     }
 

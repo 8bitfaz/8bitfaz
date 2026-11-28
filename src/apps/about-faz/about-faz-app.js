@@ -4,69 +4,68 @@ import profilePhoto from '../../assets/8bitfaz-profile.jpg';
 import {
     REELS_8BITFAZ,
     REELS_FICR,
-    reelBlock,
-    loadInstagramEmbeds,
+    REELS_PARTNERSHIPS,
+    thumbnailReelRow,
+    bindThumbnailReels,
 } from '../../shared/utils/instagram-embed.js';
 
-const aboutContent = `
-  <div class="faz-about" style="padding: 12px; overflow-y: auto; height: 100%; box-sizing: border-box;">
-    <div style="display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap;">
+// Faz's words, verbatim. Videos are small clickable thumbnails that
+// expand into the full Instagram embed (see instagram-embed.js).
+const myWorldContent = `
+  <div class="faz-about" style="padding: 10px; overflow-y: auto; height: 100%; box-sizing: border-box;">
+    <div style="display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap;">
       <div style="flex: 1 1 220px;">
-        <p style="margin: 0 0 4px;"><strong>8bitfaz</strong></p>
-        <p style="margin: 0 0 8px;">Digital producer &bull; illustrator &bull; comedian &bull; weird internet explorer</p>
-        <p>I&rsquo;m Hossam Fazulla (Faz). I make playful, culture-driven work across video, illustration, and internet storytelling.</p>
-        <p>This website is humble and simple for now, but I&rsquo;ll keep building it. At least it&rsquo;s my own space and not just a social media profile. Thanks for visiting, by the way.</p>
-        <p>Available for collaborations and brand deals, if they&rsquo;re the good ones.</p>
+        <p style="margin: 0 0 2px; line-height: 1.15;">Welcome to 8bitfaz.com. This is my space outside of social media and algorithms. A space that I own and where you can find everything I create.</p>
+        <p style="margin: 0 0 2px; line-height: 1.15;">Feel free to hang about, play some games, draw on Paint, watch some videos and get to know me a little better.</p>
+        <p style="margin: 0; line-height: 1.15;">I create colourful, light-hearted content centred around fun, curiosity and togetherness. My background is in media, filmmaking and illustration. Making videos is my art form and my way of expressing myself and exploring the world around me.</p>
       </div>
       <div style="flex: 0 0 auto;">
-        <img src="${profilePhoto}" alt="Faz profile photo" style="width: 150px; height: 150px; object-fit: cover; border: 2px solid #808080; display: block;" />
+        <img src="${profilePhoto}" alt="Faz profile photo" style="width: 80px; height: 80px; object-fit: cover; border: 2px solid #808080; display: block;" />
       </div>
     </div>
-    <div class="field-row" style="margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap;">
-      <button type="button" data-link="https://instagram.com/8bitfaz">Instagram</button>
-      <button type="button" data-link="https://www.tiktok.com/@8bitfaz">TikTok</button>
-      <button type="button" data-link="mailto:hello@8bitfaz.com">Email me</button>
-      <button type="button" data-app="videos">Videos</button>
-    </div>
-    <hr />
-    <h4 style="margin: 10px 0 4px;">&#127836; Food I Can&rsquo;t Read</h4>
-    <p style="margin: 0 0 6px;">Short-form food reviews of products with labels I can&rsquo;t read. Mostly comedy, sometimes genuinely good. 1.3 million followers across platforms.</p>
-    <p style="margin: 0 0 12px;"><a href="https://www.instagram.com/food.i.cant.read/" target="_blank" rel="noopener">&gt; Watch on Instagram</a></p>
-    <h4 style="margin: 10px 0 4px;">&#128269; Weird Things on the Internet</h4>
-    <p style="margin: 0 0 6px;">A guided tour through the internet&rsquo;s attic. Strange websites, odd tools, and delightful nonsense.</p>
-    <p style="margin: 0;"><a href="https://instagram.com/8bitfaz" target="_blank" rel="noopener">&gt; Episodes</a></p>
-    <hr />
-    <h4 style="margin: 10px 0 4px;">&#9654; Watch the reels</h4>
-    <h5 style="margin: 8px 0 2px;">@8bitfaz</h5>
-    ${REELS_8BITFAZ.map(reelBlock).join("")}
-    <h5 style="margin: 12px 0 2px;">@food.i.cant.read</h5>
-    ${REELS_FICR.map(reelBlock).join("")}
-    <div style="display: flex; margin-top: 12px; border-top: 1px solid #808080; padding-top: 4px; font-size: 11px;">
-      <span style="flex: 1; padding: 0 6px;">8bitfaz</span>
-      <span style="flex: 1; padding: 0 6px;">est. 2026</span>
-      <span style="flex: 1; padding: 0 6px;">&copy; 2026 8bitfaz</span>
-    </div>
+    <hr style="margin: 4px 0;" />
+    <h3 style="margin: 2px 0 1px; font-size: 16px;">Food I Can&rsquo;t Read</h3>
+    <p style="margin: 0 0 2px; line-height: 1.15;">I&rsquo;m mostly known for my show, Food I Can&rsquo;t Read. It&rsquo;s the show where I eat food I can&rsquo;t read.</p>
+    <p style="margin: 0 0 2px; line-height: 1.15;">While comedy is at its heart, the show is really a love letter to the many wonderful cultures that make up our world.</p>
+    <p style="margin: 0 0 2px; line-height: 1.15;">The show now has over 1.3 million followers across platforms and over 10 million monthly views. What I&rsquo;m most proud of, though, is the incredible community that has formed around it.</p>
+    <p style="margin: 0 0 2px; line-height: 1.15;">Here are some of my Food I Can&rsquo;t Read videos.</p>
+    ${thumbnailReelRow(REELS_FICR)}
+    <hr style="margin: 4px 0;" />
+    <h3 style="margin: 2px 0 1px; font-size: 16px;">8bitfaz</h3>
+    <p style="margin: 0 0 2px; line-height: 1.15;">On my personal page, 8bitfaz, I experiment with all my other ideas and I show more of my world and the things I love.</p>
+    ${thumbnailReelRow(REELS_8BITFAZ)}
+    <hr style="margin: 4px 0;" />
+    <h3 style="margin: 2px 0 1px; font-size: 16px;">Work with me</h3>
+    <p style="margin: 0 0 2px; line-height: 1.15;">Alongside my own content, I make a living through presenting, filmmaking, editing, creative ideation, social media consultancy and brand partnerships.</p>
+    <p style="margin: 0 0 2px; line-height: 1.15;">To find out more and see examples of my work, click on the Freelance Productions &amp; Consultations icon.</p>
+    ${thumbnailReelRow(REELS_PARTNERSHIPS)}
   </div>
 `;
 
 export class AboutFazApp extends Application {
     static config = {
         id: "about-faz",
-        title: "About 8bitfaz",
-        description: "All about Faz — digital producer, illustrator, comedian.",
+        title: "My World",
+        description: "All about Faz — his world, his videos, his work.",
         icon: ICONS.about, category: "",
         width: 640,
         height: 560,
         resizable: true,
         isSingleton: true,
         tips: [
-            "Double-click the Food I Can't Read folder on the desktop to find Faz's food show.",
-            "Open Videos from the desktop to watch Faz's latest reels.",
+            "Click the Food I Can't Read folder on the desktop to open Faz's food show on Instagram.",
+            "Open Partnerships from the desktop to see Faz's brand work.",
         ],
     };
 
     constructor(config) {
         super(config);
+        // Phone: stretch the My World window down to the taskbar so the
+        // Work with me reels are visible without scrolling. (Desktop
+        // keeps the tall-portrait 16:9 height from Application.)
+        if (typeof window !== "undefined" && window.innerWidth <= 480) {
+            this.height = window.innerHeight - 72;
+        }
     }
 
     _createWindow() {
@@ -79,24 +78,14 @@ export class AboutFazApp extends Application {
             icons: this.icon,
         });
 
-        win.$content.html(aboutContent);
+        win.$content.html(myWorldContent);
         return win;
     }
 
     async _onLaunch() {
         const contentElement = this.win.$content[0];
-        contentElement.querySelectorAll('[data-link]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                window.open(btn.getAttribute('data-link'), '_blank', 'noopener');
-            });
-        });
-        contentElement.querySelectorAll('[data-app]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                window.System.launchApp(btn.getAttribute('data-app'));
-            });
-        });
 
-        // Render the reels in this window too.
-        loadInstagramEmbeds();
+        // Thumbnails expand into the full Instagram embed on click.
+        bindThumbnailReels(contentElement);
     }
 }

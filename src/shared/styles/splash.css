@@ -4,14 +4,25 @@
     left: 0;
     width: 100%;
     height: 100%;
-    /* The splash is a 1920x1080 image: cover fills any screen without
-       stretching or distorting it (it crops the edges instead). */
+    /* Faz's own boot image: teal background with the Windows 98 flag and
+       the "8bitfaz's / Windows" lockup baked into the image, centred as one
+       unit. No HTML text is rendered over it. Teal fallback (#018c91, sampled
+       from the image itself) while the image loads. */
+    background-color: #018c91;
+    background-image: url("../../assets/img/boot-faz.jpg");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    background-color: #afcfe5;
     z-index: 10000;
     display: none; /* Hidden by default */
+}
+
+/* Portrait screens (phones): use Faz's portrait boot image (same teal
+   background, flag and lockup baked in, centred). */
+@media (orientation: portrait) {
+    #splash-screen {
+        background-image: url("../../assets/img/boot-faz-portrait.jpg");
+    }
 }
 
 .loading-banner {

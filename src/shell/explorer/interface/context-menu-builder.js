@@ -67,7 +67,7 @@ export class ContextMenuBuilder {
           label: "Properties",
           action: async () => {
             const isMyComputerSelected = selectedPaths.some(
-              (p) => p === "/" || p === "/Desktop/My Computer",
+              (p) => p === "/" || p === "/Desktop/My World",
             );
             if (isMyComputerSelected) {
               const { launchAboutApp } = await import("../../about/index.js");
@@ -213,7 +213,7 @@ export class ContextMenuBuilder {
           label: "Properties",
           action: async () => {
             const isMyComputerSelected = selectedPaths.some(
-              (p) => p === "/" || p === "/Desktop/My Computer",
+              (p) => p === "/" || p === "/Desktop/My World",
             );
             if (isMyComputerSelected) {
               const { launchAboutApp } = await import("../../about/index.js");
@@ -324,7 +324,7 @@ export class ContextMenuBuilder {
         action: async () => {
           if (
             this.app.currentPath === "/" ||
-            this.app.currentPath === "/Desktop/My Computer"
+            this.app.currentPath === "/Desktop/My World"
           ) {
             const { launchAboutApp } = await import("../../about/index.js");
             launchAboutApp();

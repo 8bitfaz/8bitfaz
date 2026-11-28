@@ -171,6 +171,10 @@ export async function renderFileIcon(fileName, fullPath, isDir, options = {}) {
           if (app) {
             iconObj = app.icon;
           }
+          // A shortcut can carry its own icon, overriding its app's icon.
+          if (data.icon && ICONS[data.icon]) {
+            iconObj = ICONS[data.icon];
+          }
           if (data.appId === "internet-explorer" && fullPath.toLowerCase().includes("favorites")) {
             iconObj = ICONS.htmlFile;
           }
@@ -194,13 +198,9 @@ export async function renderFileIcon(fileName, fullPath, isDir, options = {}) {
     }
   }
 
-  // Special handling for My Computer (root or desktop icon)
-  if (fullPath === "/" || fullPath === "/Desktop/My Computer") {
+  // Special handling for My World (root or desktop icon)
+  if (fullPath === "/" || fullPath === "/Desktop/My World") {
     iconObj = await getThemedIconObj("computer");
-  }
-  // Special handling for My Documents
-  else if (fullPath === "/Desktop/My Documents") {
-    iconObj = await getThemedIconObj("documents");
   }
   // Special handling for Recycle Bin folder
   else if (RecycleBinManager.isRecycleBinPath(fullPath)) {

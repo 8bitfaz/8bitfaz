@@ -65,15 +65,11 @@ export const appearanceTab = {
       $schemeSelect.append($option);
     });
 
-    // Add the "Load Color Scheme..." option
-    const $loadOption = $("<option>")
-      .val("__load__")
-      .text("Load Color Scheme...");
-    if (currentSchemeId === "custom") {
-      $loadOption.text("Custom");
-      $loadOption.prop("selected", true);
-    }
-    $schemeSelect.append($loadOption);
+    // Round 3: themes are removed — the colour scheme stays on the
+    // default Windows 98 scheme. The picker is shown but disabled, and
+    // the "Load Color Scheme..." option is gone.
+    $schemeSelect.val("default");
+    $schemeSelect.prop("disabled", true);
 
     $schemeSelect.on("change", async () => {
       const selectedValue = $schemeSelect.val();
@@ -153,13 +149,7 @@ export const appearanceTab = {
   },
 
   applyChanges: function (app) {
-    const $schemeSelect = app.win.$content.find("#appearance .scheme-select");
-    const newSchemeId = $schemeSelect.val();
-
-    if (newSchemeId === "__load__" && this.loadedCustomScheme) {
-      applyCustomColorScheme(this.loadedCustomScheme);
-    } else {
-      setColorScheme(newSchemeId);
-    }
+    // Round 3: colour schemes are locked to default — nothing to apply.
+    return;
   },
 };

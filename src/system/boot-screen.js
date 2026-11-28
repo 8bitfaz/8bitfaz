@@ -211,52 +211,6 @@ function removeLastBlinkingCursor() {
     // xterm cursor is handled by the terminal itself
 }
 
-function promptToContinue() {
-    return new Promise((resolve) => {
-        const term = initTerminal();
-        if (!term) {
-            resolve();
-            return;
-        }
-
-        let countdown = 3;
-        const renderPrompt = () => {
-            term.write(`\r\x1b[2KPress any key to continue... ${countdown}`);
-        };
-
-        renderPrompt();
-
-        const timer = setInterval(() => {
-            countdown--;
-            renderPrompt();
-            if (countdown <= 0) {
-                clearInterval(timer);
-                cleanup();
-                resolve();
-            }
-        }, 1000);
-
-        let termDisposable = null;
-
-        const cleanup = () => {
-            clearInterval(timer);
-            term.write("\r\n");
-            window.removeEventListener("keydown", continueHandler);
-            window.removeEventListener("touchstart", continueHandler);
-            if (termDisposable) termDisposable.dispose();
-        };
-
-        const continueHandler = () => {
-            cleanup();
-            resolve();
-        };
-
-        termDisposable = term.onKey(continueHandler);
-        window.addEventListener("keydown", continueHandler, { once: true });
-        window.addEventListener("touchstart", continueHandler, { once: true });
-    });
-}
-
 function showSetupScreen() {
     setupMode = true;
     const term = initTerminal();
@@ -289,7 +243,6 @@ export {
     startBootProcessStep,
     finalizeBootProcessStep,
     showBlinkingCursor,
-    promptToContinue,
     removeLastBlinkingCursor,
     showSetupScreen,
 };

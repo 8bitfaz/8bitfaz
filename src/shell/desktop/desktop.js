@@ -83,10 +83,12 @@ class DesktopController {
       layout.order = sortedInfos.map((info) => info.name);
       layout.positions = {};
     } else {
-      const gridX = 75;
-      const gridY = 75;
+      const gridX = 104;
+      const gridY = 116;
       const containerHeight = this.iconContainer.clientHeight || 600;
-      const rows = Math.floor(containerHeight / gridY) || 1;
+      // Faz's desktop layout: 6 rows per column on every screen size, so
+      // the specified icon order lands the same on desktop and phone.
+      const rows = Math.min(Math.floor(containerHeight / gridY) || 1, 6);
 
       layout.positions = {};
       sortedInfos.forEach((info, index) => {
@@ -458,14 +460,15 @@ async function refreshIcons() {
       desktopController.iconManager.configureIcon(iconDiv);
 
       iconDiv.addEventListener("click", (e) => {
+        // Single-click to open (round 3). The old click-twice-to-rename
+        // behaviour is gone; rename stays on F2 / the context menu.
         if (desktopController._isRenaming) return;
-        if (
-          desktopController.lastSelectedIcon === iconDiv &&
-          Date.now() - desktopController.selectionTimestamp > 500
-        ) {
-          desktopController.enterRenameMode(iconDiv);
-          e.stopPropagation();
+        if (iconDiv._dragJustEnded) {
+          iconDiv._dragJustEnded = false;
+          return;
         }
+        desktopController.onOpen(iconDiv.getAttribute("data-path"));
+        e.stopPropagation();
       });
 
       if (!layout.autoArrange) {
@@ -474,10 +477,11 @@ async function refreshIcons() {
           iconDiv.style.left = `${layout.positions[file].x}px`;
           iconDiv.style.top = `${layout.positions[file].y}px`;
         } else {
-          const gridX = 75;
-          const gridY = 75;
+          const gridX = 104;
+          const gridY = 116;
           const containerHeight = desktop.clientHeight || 600;
-          const rows = Math.floor(containerHeight / gridY) || 1;
+          // Faz's desktop layout: 6 rows per column on every screen size.
+          const rows = Math.min(Math.floor(containerHeight / gridY) || 1, 6);
           const index = icons.length;
           const x = Math.floor(index / rows) * gridX + 5;
           const y = (index % rows) * gridY + 5;
@@ -612,7 +616,7 @@ export async function initDesktop(profile = null) {
     },
   });
 
-  desktop.addEventListener("dblclick", (e) => {
+  desktop.addEventListener("click", (e) => {
     const icon = e.target.closest(".explorer-icon");
     if (icon) {
       const path = icon.getAttribute("data-path");

@@ -233,7 +233,7 @@ export function getToolbarItems(app) {
         const paths = getSelectedPaths();
         const targets = paths.length > 0 ? paths : [app.currentPath];
         const isMyComputerSelected = targets.some(
-          (p) => p === "/" || p === "/Desktop/My Computer",
+          (p) => p === "/" || p === "/Desktop/My World",
         );
 
         if (isMyComputerSelected) {

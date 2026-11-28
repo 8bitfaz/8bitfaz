@@ -74,21 +74,57 @@ export const ICONS = {
     32: new URL("../assets/icons/SHELL32_4-32.png", import.meta.url).href,
   },
   // Faz's real Food I Can't Read logo (red can), used as the desktop icon
-  // for the Food I Can't Read folder.
+  // for the @food.i.cant.read folder. Portrait crop, aspect ratio kept —
+  // never forced square or stretched.
   ficrLogo: {
-    16: new URL("../assets/icons/ficr-logo-16.png", import.meta.url).href,
-    32: new URL("../assets/icons/ficr-logo-32.png", import.meta.url).href,
+    16: new URL("../assets/icons/ficr-logo-portrait-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/ficr-logo-portrait-48.png", import.meta.url).href,
   },
-  // Faz's face (cropped from his Game Boy profile photo), used as the
-  // desktop icon for the 8bitfaz folder.
+  // Faz's face (cut out from his Game Boy profile photo, transparent
+  // background), used as the desktop icon for the @8bitfaz folder.
+  // Full head with the hair intact (v2 cut), scaled to fill the frame.
   fazFace: {
-    16: new URL("../assets/icons/faz-face-16.png", import.meta.url).href,
-    32: new URL("../assets/icons/faz-face-48.png", import.meta.url).href,
+    16: new URL("../assets/icons/faz-face-cutout-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/faz-face-cutout-48.png", import.meta.url).href,
   },
-  // Envelope icon for the Contact / email shortcut and Quick Launch.
+  // Real retro Game Boy icon (grey front view, from the therenegar/
+  // retro-icons library of genuine Windows 3.x-era icons), used as the
+  // desktop Games folder icon. The single Games folder holds every game;
+  // there is no separate Flash games icon any more (the Flash games use
+  // the Flash Player app icon).
+  gamesFolder: {
+    16: new URL("../assets/icons/gameboy-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/gameboy-48.png", import.meta.url).href,
+  },
+  // Real Windows 98-era envelope (MAIL.ICO from the therenegar/
+  // retro-icons library of genuine Win98 icons) for the Contact Faz
+  // desktop shortcut (mailto:) — 48px file for the desktop icon.
   mail: {
     16: new URL("../assets/icons/mail-16.png", import.meta.url).href,
     32: new URL("../assets/icons/mail-48.png", import.meta.url).href,
+  },
+  // Same real Win98 envelope at its native 32px, for the Get in touch
+  // Contact menu item (the menu renders icons at 32px exactly).
+  mailMenu: {
+    32: new URL("../assets/icons/mail-32.png", import.meta.url).href,
+  },
+  // Brand icons for the Contact (Start) menu, bundled locally — the
+  // Google favicon service they used to hotlink fails in some browsers
+  // and breaks the offline PWA, so they live in the bundle now.
+  socialInstagram: {
+    32: new URL("../assets/icons/social-instagram-32.png", import.meta.url).href,
+  },
+  socialTiktok: {
+    32: new URL("../assets/icons/social-tiktok-32.png", import.meta.url).href,
+  },
+  socialFacebook: {
+    32: new URL("../assets/icons/social-facebook-32.png", import.meta.url).href,
+  },
+  socialYoutube: {
+    32: new URL("../assets/icons/social-youtube-32.png", import.meta.url).href,
+  },
+  socialLinkedin: {
+    32: new URL("../assets/icons/social-linkedin-32.png", import.meta.url).href,
   },
   folderOpen: {
     16: new URL("../assets/icons/SHELL32_5-16.png", import.meta.url).href,
@@ -300,6 +336,14 @@ export const ICONS = {
   briefcase: {
     16: new URL("../assets/icons/briefcase-5.png", import.meta.url).href,
     32: new URL("../assets/icons/briefcase-3.png", import.meta.url).href,
+  },
+  // Hand-drawn pixel-art handshake in the Win98 style for the
+  // Partnerships desktop icon (the retro-icons library has no
+  // handshake icon). 48x68 canvas, content centred like mail-48.png
+  // so it sits level with the other desktop icons.
+  handshake: {
+    16: new URL("../assets/icons/handshake-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/handshake-48.png", import.meta.url).href,
   },
   windowsExplorer: {
     16: new URL("../assets/icons/directory_explorer-3.png", import.meta.url)

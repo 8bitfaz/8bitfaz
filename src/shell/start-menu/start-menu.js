@@ -110,22 +110,7 @@ class StartMenu {
           <img src="${windowsStartMenuBar}" alt="Start Menu Bar" loading="lazy" />
         </div>
         <menu class="start-menu-list">
-          <li class="pinned-items-container" style="display: contents;"></li>
-          <div class="start-menu-divider" role="separator"></div>
           ${dynamicItemsHTML}
-          <div class="start-menu-divider" role="separator"></div>
-          <li class="logoff-menu-item" role="menuitem" tabindex="0" style="--icon-url: url('${ICONS.logoff[32]}')">
-            <div class="start-menu-icon-wrapper">
-              <img src="${ICONS.logoff[32]}" alt="Log off" loading="lazy">
-            </div>
-            <span id="logofftext">Log Off Guest...</span>
-          </li>
-          <li role="menuitem" tabindex="0" data-action="shutdown" style="--icon-url: url('${ICONS.shutdown[32]}')">
-            <div class="start-menu-icon-wrapper">
-              <img src="${ICONS.shutdown[32]}" alt="Shutdown" loading="lazy">
-            </div>
-            <span>Shut Down...</span>
-          </li>
         </menu>
       </nav>`;
   }

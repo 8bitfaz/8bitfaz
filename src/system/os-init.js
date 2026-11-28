@@ -1,4 +1,3 @@
-import splashBg from "../assets/img/splash.jpg";
 import { initDesktop } from "../shell/desktop/desktop.js";
 import { getItem, LOCAL_STORAGE_KEYS } from "./local-storage.js";
 import { registerCustomApp } from "./custom-app-manager.js";
@@ -13,7 +12,6 @@ import {
   hideBootScreen,
   startBootProcessStep,
   finalizeBootProcessStep,
-  promptToContinue,
   showSetupScreen,
   prepareBootScreen,
   getTerminal,
@@ -104,9 +102,9 @@ export async function initializeOS() {
     let splashScreenTimer = null;
 
     const splashScreen = document.getElementById("splash-screen");
-    if (splashScreen) {
-      splashScreen.style.backgroundImage = `url(${splashBg})`;
-    }
+    // The splash (sky background with the flag baked in, plus the
+    // "8bitfaz / Windows" pixel-font lockup) lives in index.html and
+    // splash.css; no background image is set here any more.
 
     function showSplashScreen() {
       if (isMSDOSMode) return;
@@ -228,6 +226,14 @@ export async function initializeOS() {
           await themeManager.parseZenFSTheme(activeTheme);
         }
 
+        // Round 3: themes are removed — the site always runs the default
+        // Windows 98 theme, even if a previous visit stored another one.
+        // (setTheme("default") also clears any stored wallpaper, so the
+        // desktop stays plain with no background image.)
+        if (getCurrentTheme() !== "default") {
+          await setTheme("default");
+        }
+
         finalizeBootProcessStep(logElement, "OK");
       } catch (e) {
         finalizeBootProcessStep(logElement, "FAILED", e);
@@ -287,9 +293,8 @@ export async function initializeOS() {
       }
     });
 
-    await executeBootStep(async () => {
-      await promptToContinue();
-    });
+    // Round 3: no boot countdown — the splash shows briefly, then the
+    // site goes straight to the desktop.
 
     if (!isMSDOSMode) {
       await executeBootStep(async () => {

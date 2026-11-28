@@ -306,6 +306,9 @@ export class IconManager {
     // The drag handler in desktop.js will set wasDragged. If it's true, we don't process the click.
     if (this.wasDragged) {
       this.wasDragged = false;
+      // Single-click-to-open handlers (attached after this one) check
+      // this flag so a drag doesn't accidentally open the icon.
+      icon._dragJustEnded = true;
       return;
     }
     const newSelection = new Set(this.selectedIcons);

@@ -14,16 +14,16 @@ export class DesktopExtension {
     this.realPath = "/C:/WINDOWS/Desktop";
     this.virtualItems = [
       {
-        name: "My Computer",
+        name: "My World",
         icon: ICONS.computer,
-        target: "/",
-        isDirectory: true,
+        target: "launch:about-faz",
+        isDirectory: false,
       },
       {
-        name: "My Documents",
-        icon: ICONS.documents,
-        target: "/C:/My Documents",
-        isDirectory: true,
+        name: "Freelance Productions and Consultations",
+        icon: ICONS.briefcase,
+        target: "launch:freelance-work",
+        isDirectory: false,
       },
       {
         name: "Internet Explorer",
@@ -119,18 +119,22 @@ export class DesktopExtension {
     }
 
     const name = getPathName(path);
-    // Faz's Food I Can't Read folder uses the real logo as its icon.
-    if (name === "Food I Can't Read") {
+    // Faz's @food.i.cant.read folder uses the real logo as its icon.
+    if (name === "@food.i.cant.read") {
       return ICONS.ficrLogo;
     }
-    // Faz's 8bitfaz folder uses his face as its icon.
-    if (name === "8bitfaz") {
+    // Faz's @8bitfaz folder uses his face as its icon.
+    if (name === "@8bitfaz") {
       return ICONS.fazFace;
+    }
+    // The Games folder uses the grey Game Boy icon.
+    if (name === "Games") {
+      return ICONS.gamesFolder;
     }
     const item = this.virtualItems.find((i) => i.name === name);
     if (item) {
       // Return null for themed items to allow FileIconRenderer's dynamic icon logic to take over
-      if (["Recycle Bin", "My Computer"].includes(name)) return null;
+      if (["Recycle Bin", "My World"].includes(name)) return null;
       return item.icon;
     }
 
@@ -187,6 +191,18 @@ export class DesktopExtension {
     }
 
     const name = getPathName(path);
+
+    // Round 3: the brand folders open their Instagram profiles in a new
+    // tab instead of a folder window. Labels are the Instagram handles.
+    const brandInstagram = {
+      "@food.i.cant.read": "https://www.instagram.com/food.i.cant.read/",
+      "@8bitfaz": "https://instagram.com/8bitfaz",
+    };
+    if (brandInstagram[name]) {
+      window.open(brandInstagram[name], "_blank", "noopener");
+      return true;
+    }
+
     const item = this.virtualItems.find((i) => i.name === name);
     if (item) {
       if (item.target.startsWith("launch:")) {

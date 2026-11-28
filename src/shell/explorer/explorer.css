@@ -47,7 +47,7 @@
     flex-grow: 1;
     overflow-y: auto;
     display: grid;
-    grid-template-columns: repeat(auto-fill, 70px);
+    grid-template-columns: repeat(auto-fill, 100px);
     grid-auto-rows: min-content;
     grid-auto-flow: row;
     gap: 5px;
@@ -92,7 +92,7 @@
 }
 
 .explorer-icon {
-    width: 70px;
+    width: 100px;
     text-align: center;
     color: var(--WindowText);
     border: 1px solid transparent; /* Reserve space for selection border */
@@ -126,8 +126,10 @@
 }
 
 .explorer-icon .icon img.icon-32 {
-    width: 32px;
-    height: 32px;
+    width: 48px;
+    /* Height stays automatic so non-square icons (e.g. the portrait
+       Food I Can't Read can) keep their original aspect ratio. */
+    height: auto;
     display: block;
 }
 

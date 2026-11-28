@@ -15,7 +15,6 @@ const SELECTORS = {
   START_BUTTON: ".start-button",
   TASKBAR: ".taskbar",
   TASKBAR_APP_AREA: ".taskbar-app-area",
-  SHOW_DESKTOP: ".show-desktop",
   TASKBAR_CLOCK: ".taskbar-clock",
   CLOCK: "#clock",
   TASKBAR_BUTTON: ".taskbar-button",
@@ -117,48 +116,11 @@ class Taskbar {
     return `
       <button class="start-button toggle">
         <img src="${ICONS.windows[16]}" alt="Windows Logo" loading="lazy">
-        <span class="start-button-text">Start</span>
+        <span class="start-button-text">Contact</span>
       </button>
       <div class="start-menu-wrapper">
         <!-- StartMenu content will be rendered here -->
       </div>
-      <div class="taskbar-divider"></div>
-      <div class="taskbar-divider-handler"></div>
-      <nav class="taskbar-icon-area" aria-label="Quick Launch">
-        <button class="taskbar-icon lightweight show-desktop" title="Show Desktop" aria-label="Show Desktop">
-          <img src="${ICONS.desktop_old[16]}" alt="Show Desktop" loading="lazy">
-        </button>
-        <button class="taskbar-icon lightweight"
-                title="Instagram — @8bitfaz"
-                aria-label="Open Instagram"
-                data-url="https://instagram.com/8bitfaz">
-          <img src="https://www.google.com/s2/favicons?domain=instagram.com"
-               alt="Instagram" loading="lazy">
-        </button>
-        <button class="taskbar-icon lightweight"
-                title="TikTok — @8bitfaz"
-                aria-label="Open TikTok"
-                data-url="https://www.tiktok.com/@8bitfaz">
-          <img src="https://www.google.com/s2/favicons?domain=tiktok.com"
-               alt="TikTok" loading="lazy">
-        </button>
-        <button class="taskbar-icon lightweight"
-                title="Email Faz — hello@8bitfaz.com"
-                aria-label="Email Faz"
-                data-url="mailto:hello@8bitfaz.com">
-          <img src="${ICONS.mail[16]}"
-               alt="Email" loading="lazy">
-        </button>
-        <button class="taskbar-icon lightweight"
-                title="Food I Can't Read on Facebook"
-                aria-label="Open Food I Can't Read on Facebook"
-                data-url="https://www.facebook.com/people/Food-I-Cant-Read/61585289043346/">
-          <img src="https://www.google.com/s2/favicons?domain=facebook.com"
-               alt="Facebook" loading="lazy">
-        </button>
-      </nav>
-      <div class="taskbar-divider"></div>
-      <div class="taskbar-divider-handler"></div>
       <nav class="taskbar-app-area" aria-label="Running Applications">
       </nav>
       <div class="taskbar-divider"></div>
@@ -177,7 +139,6 @@ class Taskbar {
    */
   bindEvents() {
     this.bindStartButtonEvents();
-    this.bindDesktopEvents();
     this.bindExternalLinkEvents();
     this.bindTaskbarAppAreaEvents();
     this.bindTrayEvents();
@@ -268,16 +229,6 @@ class Taskbar {
 
       new window.ContextMenu(contextMenuItems, e);
     });
-  }
-
-  /**
-   * Bind desktop and taskbar events
-   */
-  bindDesktopEvents() {
-    const showDesktopButton = document.querySelector(SELECTORS.SHOW_DESKTOP);
-    this.addTrackedEventListener(showDesktopButton, "click", () =>
-      this.showDesktop(),
-    );
   }
 
   /**
@@ -526,36 +477,6 @@ class Taskbar {
   }
 
   /**
-   * Show/hide desktop functionality
-   */
-  showDesktop() {
-    const windows = document.querySelectorAll(SELECTORS.APP_WINDOW);
-    if (windows.length === 0) return;
-
-    const allMinimized = Array.from(windows).every((win) => win.isMinimized);
-
-    try {
-      if (typeof System !== "undefined") {
-        if (allMinimized) {
-          // Restore all windows
-          windows.forEach((win) => {
-            System.restoreWindow(win);
-          });
-        } else {
-          // Minimize all windows
-          windows.forEach((win) => {
-            System.minimizeWindow(win, true);
-          });
-        }
-      } else {
-        console.warn("System not available");
-      }
-    } catch (error) {
-      console.error("Failed to toggle desktop:", error);
-    }
-  }
-
-  /**
    * Clock functionality
    */
   initializeClock() {
@@ -634,10 +555,6 @@ export function hideStartMenu() {
 
 export function toggleStartMenu() {
   taskbar.getStartMenu().toggle();
-}
-
-export function showDesktop() {
-  taskbar.showDesktop();
 }
 
 export function updateClock() {

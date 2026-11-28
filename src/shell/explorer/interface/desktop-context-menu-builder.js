@@ -1,10 +1,5 @@
 import { ContextMenuBuilder } from "./context-menu-builder.js";
 import {
-  getThemes,
-  getCurrentTheme,
-  setTheme,
-} from "../../../system/theme-manager.js";
-import {
   setColorMode,
   getCurrentColorMode,
   getColorModes,
@@ -27,8 +22,6 @@ import { launchDisplayPropertiesApp } from "../../display-properties/index.js";
 
 export class DesktopContextMenuBuilder extends ContextMenuBuilder {
   buildBackgroundMenu(e) {
-    const themes = getThemes();
-
     const setWallpaper = () => {
       const input = document.createElement("input");
       input.type = "file";
@@ -151,23 +144,6 @@ export class DesktopContextMenuBuilder extends ContextMenuBuilder {
             getValue: () => getCurrentColorMode(),
             setValue: (value) => setColorMode(value),
             ariaLabel: "Color Mode",
-          },
-        ],
-      },
-      "MENU_DIVIDER",
-      {
-        label: "Theme",
-        submenu: [
-          {
-            radioItems: Object.values(themes).map((theme) => ({
-              label: theme.name,
-              value: theme.id,
-            })),
-            getValue: () => getCurrentTheme(),
-            setValue: async (value) => {
-              await setTheme(value);
-            },
-            ariaLabel: "Desktop Theme",
           },
         ],
       },

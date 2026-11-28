@@ -24,8 +24,20 @@ export class Application {
     this.win = null;
 
     // Store window properties
-    this.width = config.width;
-    this.height = config.height;
+    // Round 3: every window opens tall/portrait (phone-friendly, ~9:16).
+    // Wide windows are narrowed to at most 420px and stretched tall
+    // (capped to the viewport); small fixed windows keep their size.
+    let width = config.width;
+    let height = config.height;
+    if (width && width > 420 && typeof window !== "undefined") {
+      width = Math.min(width, 420, Math.max(280, window.innerWidth - 16));
+      height = Math.min(
+        Math.round((width * 16) / 9),
+        Math.max(320, window.innerHeight - 48),
+      );
+    }
+    this.width = width;
+    this.height = height;
     this.resizable = config.resizable;
     this.minimizeButton = config.minimizeButton;
     this.maximizeButton = config.maximizeButton;
