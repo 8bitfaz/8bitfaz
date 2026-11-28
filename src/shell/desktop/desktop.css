@@ -213,16 +213,28 @@ html {
     margin: 0 auto;
 }
 
-/* Partnerships + Contact Faz back to their v3 size (28 Nov 2026,
-   Faz): the uniform 42px desktop / 48px phone rule shrank the
-   handshake and the envelope too far. Both files are 48x68 canvases
-   and in v3 they rendered 48px wide (68px tall) — restore exactly
-   that with height: 68px. The @ can and face stay at 55px above;
-   every other desktop icon keeps the uniform rule. Same data-path
-   mechanism, so this holds on desktop and phone. */
+/* Partnerships + Contact Faz to the middle size (28 Nov 2026,
+   Faz): the v3 68px tall was too big. Same middle size as the @ can
+   and @ face above — 55px tall, slightly bigger than the round-4
+   42px desktop / 48px phone shrink, smaller than v3. Both files are
+   48x68 canvases, height: 55px keeps their aspect ratio. Same
+   data-path mechanism, so this holds on desktop and phone. */
 .desktop .explorer-icon[data-path="/Desktop/Partnerships.lnk.json"] .icon img.icon-32,
 .desktop .explorer-icon[data-path="/Desktop/Contact Faz.lnk.json"] .icon img.icon-32 {
-    height: 68px;
+    height: 55px;
     width: auto;
     margin: 0 auto;
+}
+
+/* My World sits high (28 Nov 2026, Faz): its icon is full-bleed (the
+   computer glyph starts at the very top of its 32px canvas) while the
+   Partnerships handshake has 12px of transparent space at the top of
+   its 68px canvas, so in the same row My World's visible glyph starts
+   higher than Partnerships'. The handshake now renders at 55px tall,
+   so that 12px band scales to ~10px (12 x 55/68) — nudge My World
+   down 10px so the two visible glyph tops line up. Same 10px on
+   desktop and phone: the handshake renders at 55px tall in both, and
+   My World is full-bleed in both. The label moves down with the image. */
+.desktop .explorer-icon[data-path="/Desktop/My World"] .icon img.icon-32 {
+    margin-top: 10px;
 }

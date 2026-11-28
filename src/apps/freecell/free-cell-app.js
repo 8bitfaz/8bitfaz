@@ -2,6 +2,7 @@ import { Application } from '../../system/application.js';
 import { ICONS } from '../../config/icons.js';
 import { Game } from './game.js';
 import { ShowDialogWindow } from '../../shared/components/dialog-window.js';
+import { setupPortraitBoardZoom } from '../solitaire/solitaire-helper.js';
 import { OptionsManager } from './options-manager.js';
 import { StatisticsManager } from './statistics-manager.js';
 import "./freecell.css";
@@ -24,8 +25,10 @@ export class FreeCellApp extends Application {
   async _createWindow() {
     const win = new window.$Window({
       title: this.config.title,
-      innerWidth: this.config.width,
-      innerHeight: this.config.height,
+      // Portrait window: Application narrows wide configs to <=420px tall
+      // (see application.js); the board is then zoomed to fit (below).
+      innerWidth: this.width,
+      innerHeight: this.height,
       resizable: this.config.resizable,
       icons: this.icon,
     });
@@ -70,6 +73,14 @@ export class FreeCellApp extends Application {
 
     this._updateMenuBar(win);
     this.render();
+
+    // Portrait zoom: the board is a fixed 568px-wide layout (8 columns of
+    // 71px); zoom it to fit the window's content width.
+    this._boardZoom = setupPortraitBoardZoom(
+      win,
+      this.container.querySelector(".game-board"),
+      568,
+    );
 
     win.on("close", () => {
       this._recordLossIfGameInProgress();
@@ -919,6 +930,12 @@ export class FreeCellApp extends Application {
     this.isAnimating = true;
 
     const containerRect = this.container.getBoundingClientRect();
+    // Animation clones live in the un-zoomed container but are positioned
+    // from visual rects: give each clone the board zoom and divide its
+    // left/top by it so it renders at the visual position and size.
+    // Layout-px offsets (25px tableau stacking) are scaled by the zoom
+    // when added to visual rect tops.
+    const z = this._boardZoom?.zoom ?? 1;
     const animationLayer = document.createElement("div");
     animationLayer.className = "animation-layer";
     this.container.appendChild(animationLayer);
@@ -937,8 +954,9 @@ export class FreeCellApp extends Application {
           cardEl.style.opacity = "1"; // Make the clone visible
           const startRect = card.element.getBoundingClientRect();
           cardEl.style.position = "absolute";
-          cardEl.style.left = `${startRect.left - containerRect.left}px`;
-          cardEl.style.top = `${startRect.top - containerRect.top}px`;
+          cardEl.style.zoom = z;
+          cardEl.style.left = `${(startRect.left - containerRect.left) / z}px`;
+          cardEl.style.top = `${(startRect.top - containerRect.top) / z}px`;
           cardEl.style.zIndex = 100; // a base z-index
           animationLayer.appendChild(cardEl);
           cardElements.set(card, cardEl);
@@ -970,13 +988,13 @@ export class FreeCellApp extends Application {
             }
           }
           destTop +=
-            (this.game.tableauPiles[to.index].length + cardsInPile) * 25;
+            (this.game.tableauPiles[to.index].length + cardsInPile) * 25 * z;
         }
 
         setTimeout(() => {
           cardEl.style.transition = "left 0.1s linear, top 0.1s linear";
-          cardEl.style.left = `${toPileRect.left - containerRect.left}px`;
-          cardEl.style.top = `${destTop - containerRect.top}px`;
+          cardEl.style.left = `${(toPileRect.left - containerRect.left) / z}px`;
+          cardEl.style.top = `${(destTop - containerRect.top) / z}px`;
 
           cardEl.addEventListener("transitionend", resolve, { once: true });
         }, 10);
@@ -994,6 +1012,9 @@ export class FreeCellApp extends Application {
     this.isAnimating = true;
     return new Promise(async (resolve) => {
       const containerRect = this.container.getBoundingClientRect();
+      // See animateSupermove: animation clones get the board zoom and
+      // positions divided by it so they render at the visual spot/size.
+      const z = this._boardZoom?.zoom ?? 1;
       const animationLayer = document.createElement("div");
       animationLayer.className = "animation-layer";
       this.container.appendChild(animationLayer);
@@ -1007,7 +1028,7 @@ export class FreeCellApp extends Application {
       let destBaseTop = toPileRect.top;
       if (toType === "tableau") {
         const pile = this.game.tableauPiles[toIndex];
-        destBaseTop += pile.length * 25; // Offset by existing cards
+        destBaseTop += pile.length * 25 * z; // Offset by existing cards
       }
 
       const animationPromises = cardsToAnimate.map((card, i) => {
@@ -1018,15 +1039,16 @@ export class FreeCellApp extends Application {
           // Make sure the clone is visible, as the original is hidden
           cardEl.style.opacity = "1";
           cardEl.style.position = "absolute";
-          cardEl.style.left = `${startRect.left - containerRect.left}px`;
-          cardEl.style.top = `${startRect.top - containerRect.top}px`;
+          cardEl.style.zoom = z;
+          cardEl.style.left = `${(startRect.left - containerRect.left) / z}px`;
+          cardEl.style.top = `${(startRect.top - containerRect.top) / z}px`;
           cardEl.style.zIndex = 100 + i;
           animationLayer.appendChild(cardEl);
 
           setTimeout(() => {
             cardEl.style.transition = "left 0.1s linear, top 0.1s linear";
-            cardEl.style.left = `${toPileRect.left - containerRect.left}px`;
-            cardEl.style.top = `${destBaseTop - containerRect.top + i * 25}px`;
+            cardEl.style.left = `${(toPileRect.left - containerRect.left) / z}px`;
+            cardEl.style.top = `${(destBaseTop - containerRect.top + i * 25 * z) / z}px`;
 
             cardEl.addEventListener("transitionend", animResolve, {
               once: true,

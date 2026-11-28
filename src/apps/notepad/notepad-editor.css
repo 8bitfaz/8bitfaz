@@ -1,4 +1,17 @@
 /* src/components/notepad-editor.css */
+/* Prompt line pinned above the typing area; it stays visible while typing. */
+.notepad-prompt {
+    flex-shrink: 0;
+    padding: 6px 8px;
+    background: white;
+    border-bottom: 1px solid #808080;
+    color: #404040;
+    font-family: "Fixedsys Excelsior", monospace;
+    font-size: 16px;
+    line-height: 1.2;
+    user-select: none;
+}
+
 .editor-wrapper {
     position: relative;
     background: white;

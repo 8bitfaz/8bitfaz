@@ -11,6 +11,7 @@ export class NotepadEditor {
 
     _getHTML() {
         return `
+            <div class="notepad-prompt">feel free to brainstorm some ideas here:<br></div>
             <div class="editor-wrapper">
                 <pre><code class="highlighted"></code></pre>
                 <textarea class="codeInput" spellcheck="false"></textarea>

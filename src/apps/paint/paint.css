@@ -25,5 +25,5 @@
 }
 
 #paint.os-window {
-    display: flex !important;
+    display: flex;
 }

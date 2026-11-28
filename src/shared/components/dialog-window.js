@@ -142,6 +142,11 @@ function ShowDialogWindow(options) {
 
   // Handle modality
   let modalOverlay = null;
+  // Puts the dialog back on top if any window ends up above it. Compared
+  // against the other windows' real z-indexes (not the counters, which
+  // are already advanced past the dialog), so it only moves the dialog
+  // when something is actually covering it.
+  let raiseDialogAboveAll = null;
   if (modal) {
     const screen = document.getElementById("screen");
     modalOverlay = document.createElement("div");
@@ -182,36 +187,49 @@ function ShowDialogWindow(options) {
 
     screen.appendChild(modalOverlay);
 
+    raiseDialogAboveAll = () => {
+      if (win.closed) return;
+      const topOtherWindow = Math.max(
+        0,
+        ...[...document.querySelectorAll(".window")]
+          .filter((el) => el !== win.element)
+          .map((el) => parseInt(el.style.zIndex || "0", 10) || 0),
+      );
+      if (topOtherWindow >= dialogZ) {
+        const newZ = topOtherWindow + 2;
+        win.css("z-index", newZ);
+        modalOverlay.style.zIndex = newZ - 1;
+        $Window.Z_INDEX = newZ + 1;
+        dialogZ = newZ;
+      }
+    };
+
+    // The dialog must be on top the moment it opens — not only after
+    // the visitor taps something. A focus/activation event can raise
+    // the parent window over the dialog in the frames right after it
+    // is created (seen on the phone with Paint's "Save changes?"
+    // dialog: it sat behind Paint until the Paint window was tapped),
+    // so re-assert the dialog on the next frame, before anyone
+    // has to tap anything.
+    requestAnimationFrame(() => raiseDialogAboveAll?.());
+
     // Safety net: if anything still manages to raise a window above
-    // the dialog while it is open, put the dialog back on top.
+    // the dialog while it is open, put the dialog back on top. Taps
+    // cover taskbar/window clicks; focusin covers raises that come
+    // with a focus change (a window being focused is what raises it
+    // in most of the shell's paths).
     const keepDialogOnTop = () => {
-      setTimeout(() => {
-        if (win.closed) return;
-        const currentTop = Math.max(
-          $Window.Z_INDEX,
-          typeof window.System?.getHighestZIndex === "function"
-            ? window.System.getHighestZIndex()
-            : 0,
-          ...[...document.querySelectorAll(".window")].map(
-            (el) => parseInt(el.style.zIndex || "0", 10) || 0,
-          ),
-        );
-        if (currentTop > dialogZ) {
-          const newZ = currentTop + 2;
-          win.css("z-index", newZ);
-          modalOverlay.style.zIndex = newZ - 1;
-          $Window.Z_INDEX = newZ + 1;
-          dialogZ = newZ;
-        }
-      }, 0);
+      setTimeout(() => raiseDialogAboveAll?.(), 0);
     };
     document.addEventListener("pointerdown", keepDialogOnTop, true);
+    document.addEventListener("focusin", keepDialogOnTop, true);
 
     win.onClosed(() => {
       if (screen.contains(modalOverlay)) {
         screen.removeChild(modalOverlay);
       }
       document.removeEventListener("pointerdown", keepDialogOnTop, true);
+      document.removeEventListener("focusin", keepDialogOnTop, true);
     });
   }
 
@@ -236,6 +254,8 @@ function ShowDialogWindow(options) {
     const frameHeight = win.outerHeight() - win.$content.innerHeight();
     win.outerHeight(contentHeight + frameHeight); // Add some padding
     win.center(); // Recenter after resizing
+    // Re-assert on top after the resize/recenter too.
+    raiseDialogAboveAll?.();
   }, 0);
 
   win.focus();

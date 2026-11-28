@@ -3,7 +3,7 @@ import { ICONS } from '../../config/icons.js';
 import { Game } from './game.js';
 import { ShowDialogWindow } from '../../shared/components/dialog-window.js';
 import { getItem, setItem, removeItem } from '../../system/local-storage.js';
-import { findBestDropTarget } from '../../apps/solitaire/solitaire-helper.js';
+import { findBestDropTarget, setupPortraitBoardZoom } from '../../apps/solitaire/solitaire-helper.js';
 import { Statistics } from './statistics.js';
 import { options, getAllOptions, setAllOptions } from './options-manager.js';
 import "./spidersolitaire.css";
@@ -31,8 +31,10 @@ export class SpiderSolitaireApp extends Application {
 
     const win = new window.$Window({
       title: this.config.title,
-      outerWidth: this.config.width,
-      outerHeight: this.config.height,
+      // Portrait window: Application narrows wide configs to <=420px tall
+      // (see application.js); the board is then zoomed to fit (below).
+      outerWidth: this.width,
+      outerHeight: this.height,
       resizable: this.config.resizable,
       icons: this.icon,
     });
@@ -87,6 +89,15 @@ export class SpiderSolitaireApp extends Application {
     if (!this.game) {
       this.startNewGame(4); // Default to hard if no game was loaded
     }
+
+    // Portrait zoom: the board is a fixed 830px-wide layout (10 piles of
+    // 71px + 5px padding each side + board padding); zoom it to fit the
+    // window's content width.
+    this._boardZoom = setupPortraitBoardZoom(
+      win,
+      this.container.querySelector(".game-board"),
+      830,
+    );
 
     win.on("close", () => {
       this._handlePotentialLoss();
@@ -544,6 +555,10 @@ export class SpiderSolitaireApp extends Application {
       this.draggedElement.className = "dragged-stack";
       this.draggedElement.style.position = "absolute";
       this.draggedElement.style.zIndex = "1000";
+      // Same zoom as the board so the ghost renders at board-card size.
+      // Sizes/offsets below are layout px, which the zoom scales; the
+      // ghost's left/top stay in visual px (container coordinates).
+      this.draggedElement.style.zoom = this._boardZoom?.zoom ?? 1;
 
       let topOffset = 0;
       const overlap = 26;
@@ -563,8 +578,8 @@ export class SpiderSolitaireApp extends Application {
         }
       });
 
-      this.draggedElement.style.width = `${cardRect.width}px`;
-      this.draggedElement.style.height = `${cardRect.height + (cardsToDrag.length - 1) * overlap}px`;
+      this.draggedElement.style.width = `${cardDiv.offsetWidth}px`;
+      this.draggedElement.style.height = `${cardDiv.offsetHeight + (cardsToDrag.length - 1) * overlap}px`;
 
       this.container.appendChild(this.draggedElement);
       this.draggedElement.style.left = `${cardRect.left - containerRect.left}px`;
@@ -834,6 +849,10 @@ export class SpiderSolitaireApp extends Application {
     return new Promise((resolve) => {
       let targetRect;
       const containerRect = this.container.getBoundingClientRect();
+      // Animation clones live in the un-zoomed container but are positioned
+      // from visual rects: give each clone the board zoom and divide its
+      // left/top by it so it renders at the visual position and size.
+      const z = this._boardZoom?.zoom ?? 1;
 
       if (this.use98Style) {
         targetRect = {
@@ -879,15 +898,16 @@ export class SpiderSolitaireApp extends Application {
 
         const cardDiv = card.element.cloneNode(true);
         cardDiv.style.position = "absolute";
-        cardDiv.style.left = `${startRect.left - containerRect.left}px`;
-        cardDiv.style.top = `${startRect.top - containerRect.top}px`;
+        cardDiv.style.zoom = z;
+        cardDiv.style.left = `${(startRect.left - containerRect.left) / z}px`;
+        cardDiv.style.top = `${(startRect.top - containerRect.top) / z}px`;
         cardDiv.style.transition = "left 0.2s ease-out, top 0.2s ease-out";
         cardDiv.style.zIndex = 100 + index;
         animationLayer.appendChild(cardDiv);
 
         setTimeout(() => {
-          cardDiv.style.left = `${targetRect.left - containerRect.left}px`;
-          cardDiv.style.top = `${targetRect.top - containerRect.top}px`;
+          cardDiv.style.left = `${(targetRect.left - containerRect.left) / z}px`;
+          cardDiv.style.top = `${(targetRect.top - containerRect.top) / z}px`;
 
           cardDiv.addEventListener(
             "transitionend",

@@ -8,7 +8,7 @@ import {
   setItem,
   LOCAL_STORAGE_KEYS,
 } from '../../system/local-storage.js';
-import { findBestDropTarget } from '../../apps/solitaire/solitaire-helper.js';
+import { findBestDropTarget, setupPortraitBoardZoom } from '../../apps/solitaire/solitaire-helper.js';
 import "./solitaire.css";
 import "./options.css";
 import "./solitaire-shared.css";
@@ -37,8 +37,10 @@ export class SolitaireApp extends Application {
 
     const win = new window.$Window({
       title: this.config.title,
-      outerWidth: this.config.width,
-      outerHeight: this.config.height,
+      // Portrait window: Application narrows wide configs to <=420px tall
+      // (see application.js); the board is then zoomed to fit (below).
+      outerWidth: this.width,
+      outerHeight: this.height,
       resizable: this.config.resizable,
       icons: this.icon,
     });
@@ -99,6 +101,16 @@ export class SolitaireApp extends Application {
 
     this._updateStatusBarVisibility();
     this.startNewGame();
+
+    // Portrait zoom: the board is a fixed 577px-wide layout (7 piles of
+    // 71px + gaps + padding); zoom it to fit the window's content width.
+    // All drag/drop math is getBoundingClientRect-based, so zoom keeps it
+    // working; the dragged ghost gets the same zoom below.
+    this._boardZoom = setupPortraitBoardZoom(
+      win,
+      this.container.querySelector(".game-board"),
+      577,
+    );
 
     win.on("close", () => {
       clearInterval(this.animationTimer);
@@ -640,6 +652,8 @@ export class SolitaireApp extends Application {
     if (this.outlineDraggingEnabled) {
       this.draggedElement = document.createElement("div");
       this.draggedElement.className = "dragged-outline";
+      // Same zoom as the board so the ghost renders at board-card size.
+      this.draggedElement.style.zoom = this._boardZoom?.zoom ?? 1;
       this.draggedElement.style.left = `${cardRect.left - containerRect.left}px`;
       this.draggedElement.style.top = `${cardRect.top - containerRect.top}px`;
 
@@ -657,6 +671,9 @@ export class SolitaireApp extends Application {
     } else {
       this.draggedElement = document.createElement("div");
       this.draggedElement.className = "dragged-stack";
+      // Same zoom as the board so the ghost renders at board-card size
+      // (its width/height/offsets are layout px, which zoom scales).
+      this.draggedElement.style.zoom = this._boardZoom?.zoom ?? 1;
       this.draggedElement.style.position = "absolute";
       this.draggedElement.style.zIndex = "1000";
       this.draggedElement.style.width = `${cardDiv.offsetWidth}px`;
@@ -907,10 +924,17 @@ export class SolitaireApp extends Application {
     const boardRect = gameBoard.getBoundingClientRect();
     const containerRect = this.container.getBoundingClientRect();
 
+    // The canvas lives inside the zoomed board: its bitmap is sized in
+    // visual px, so its style lengths are divided by the zoom to render
+    // at the board's visual size/position (probe-verified: ancestor zoom
+    // scales descendant lengths).
+    const z = this._boardZoom?.zoom ?? 1;
     canvas.width = boardRect.width;
     canvas.height = boardRect.height;
-    canvas.style.top = `${boardRect.top - containerRect.top}px`;
-    canvas.style.left = `${boardRect.left - containerRect.left}px`;
+    canvas.style.width = `${boardRect.width / z}px`;
+    canvas.style.height = `${boardRect.height / z}px`;
+    canvas.style.top = `${(boardRect.top - containerRect.top) / z}px`;
+    canvas.style.left = `${(boardRect.left - containerRect.left) / z}px`;
 
     const animation = new WinAnimation(
       canvas,

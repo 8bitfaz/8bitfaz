@@ -1469,6 +1469,25 @@ You can also disable this warning by passing {iframes: {ignoreCrossOrigin: true}
 
       // Wait for other pointerdown handlers and default behavior, and focusin events.
       requestAnimationFrame(() => {
+        // Editable controls (text inputs, textareas, contenteditable) must
+        // keep the browser's native tap-to-focus behaviour. On touch
+        // devices the browser only focuses them when the tap completes,
+        // i.e. after this callback runs — so if we refocused the window
+        // content here, the control would never get focus and the
+        // on-screen keyboard would never open (seen on iPhone with
+        // Notepad's textarea). Leave focus alone and let the browser
+        // focus the control it was tapped on.
+        const target_el = event.target;
+        if (
+          target_el &&
+          (target_el.tagName === "INPUT" ||
+            target_el.tagName === "TEXTAREA" ||
+            target_el.tagName === "SELECT" ||
+            target_el.isContentEditable)
+        ) {
+          return;
+        }
+
         const last_focus_global = last_focus_by_container.get(window);
         // const last_focus_in_window = last_focus_by_container.get($w.$content[0]);
         // console.log("a tick after", event.type, { last_focus_in_window, last_focus_global, activeElement: document.activeElement, win_elem: $w[0] });
