@@ -37,6 +37,7 @@ const myWorldContent = `
     <h3 style="margin: 2px 0 1px; font-size: 16px;">Work with me</h3>
     <p style="margin: 0 0 2px; line-height: 1.15;">Alongside my own content, I make a living through presenting, filmmaking, editing, creative ideation, social media consultancy and brand partnerships.</p>
     <p style="margin: 0 0 2px; line-height: 1.15;">To find out more and see examples of my work, click on the Freelance Productions &amp; Consultations icon.</p>
+    <p style="margin: 0 0 2px; line-height: 1.15;">Get in touch: <a href="mailto:hello@8bitfaz.com">hello@8bitfaz.com</a></p>
     ${thumbnailReelRow(REELS_PARTNERSHIPS)}
   </div>
 `;
