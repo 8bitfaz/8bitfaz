@@ -1,18 +1,81 @@
 .flashplayer-container {
+    position: relative;
     width: 100%;
     height: 100%;
-}
-
-.flashplayer-loading-message {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 1.5em;
-  color: #333;
 }
 
 .flashplayer-container > ruffle-player {
     width: 100%;
     height: 100%;
+}
+
+/* Loading overlay: covers the player area from the moment the window
+   opens until Ruffle reports the movie is up, so big games don't sit
+   on a blank window while the SWF downloads. Hidden with display:none,
+   so it never blocks the game once it's gone. */
+.flashplayer-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ButtonFace);
+    cursor: wait;
+}
+
+.flashplayer-loading-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    text-align: center;
+}
+
+.flashplayer-loading-dots span {
+    opacity: 0;
+    animation: flashplayer-dots 1.2s infinite;
+    animation-fill-mode: backwards;
+}
+.flashplayer-loading-dots span:nth-child(2) {
+    animation-delay: 0.3s;
+}
+.flashplayer-loading-dots span:nth-child(3) {
+    animation-delay: 0.6s;
+}
+@keyframes flashplayer-dots {
+    0% { opacity: 0; }
+    50% { opacity: 1; }
+    100% { opacity: 1; }
+}
+
+/* Classic Win98 segmented progress bar, marching (indeterminate). */
+.flashplayer-progress {
+    width: 180px;
+    height: 14px;
+    background: #ffffff;
+    box-shadow:
+        inset -1px -1px #ffffff,
+        inset 1px 1px #808080,
+        inset -2px -2px #dfdfdf,
+        inset 2px 2px #0a0a0a;
+    overflow: hidden;
+    position: relative;
+}
+.flashplayer-progress-blocks {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    width: 56px;
+    background-image: repeating-linear-gradient(
+        90deg,
+        #000080 0, #000080 8px,
+        transparent 8px, transparent 11px
+    );
+    animation: flashplayer-march 1.2s linear infinite;
+}
+@keyframes flashplayer-march {
+    from { transform: translateX(-60px); }
+    to { transform: translateX(184px); }
 }

@@ -133,7 +133,6 @@ export async function initFileSystem(onProgress) {
       // (QWOP, N, Fancy Pants World 1) were removed in round 9 — the C:
       // drive is in-memory and re-seeded fresh every load, so dropping
       // them from this seed list removes them for every visitor.
-      { name: "Line Rider.lnk.json", appId: "flash-player", args: "games/line-rider.swf", icon: "gameLineRider" },
       { name: "Helicopter Game.lnk.json", appId: "flash-player", args: "games/helicopter-game.swf", icon: "gameHelicopter" },
       { name: "Bloons.lnk.json", appId: "flash-player", args: "games/bloons.swf", icon: "gameBloons" },
       // Round 9 additions (Dec 2026): all mouse/touch only, no keyboard label.
@@ -163,7 +162,6 @@ export async function initFileSystem(onProgress) {
         [
           "Flash games — credits",
           "",
-          "Line Rider (2006) — Boštjan Čadež",
           "Helicopter Game (2004)",
           "Bloons (2007) — Ninja Kiwi",
           "Sushi Cat (2010) — Joey Betz & Jimp (Armor Games)",

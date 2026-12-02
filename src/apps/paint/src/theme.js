@@ -25,14 +25,14 @@ try {
 	const grinch = localStorage[disable_seasonal_theme_key] === "true";
 	const is_december = new Date().getMonth() === 11;
 	const running_tests = "Cypress" in window;
-	if (is_december && !grinch && !running_tests) {
-		current_theme = "winter.css"; // overriding theme preference until you disable the seasonal theme
-		wait_for_theme_loaded(current_theme, () => { // could just wait for DOM to load, but theme is needed for the button styling
-			make_grinch_button();
-		});
-	} else {
-		current_theme = localStorage[theme_storage_key] || default_theme;
-	}
+	// Faz (2 Dec 2026): the seasonal December override is disabled on
+	// this site. It switched Paint to winter.css, which is not shipped
+	// in public/apps/paint/styles/themes/ (only classic.css is), so
+	// every December the theme stylesheet 404'd — leaving the tools
+	// unsized (they "disappeared") — and app.js swapped in the winter
+	// palette, so the colours looked wrong. Paint now uses the
+	// stored/default theme all year, exactly as it did before December.
+	current_theme = localStorage[theme_storage_key] || default_theme;
 } catch (error) {
 	console.error(error);
 	current_theme = default_theme;

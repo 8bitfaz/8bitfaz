@@ -46,6 +46,7 @@ export class Application {
   async launch(data = null) {
     let filePath = null;
     let windowIdOverride = null;
+    let startMinimized = false;
 
     if (data) {
       if (typeof data === "string") {
@@ -54,6 +55,12 @@ export class Application {
         // Handle both file objects and file path strings
         filePath = data.file || data.filePath || data;
         windowIdOverride = data.windowId;
+        // Boot-time option: create the window already minimised so it
+        // is never painted on screen before being restored (My World).
+        startMinimized = data.startMinimized === true;
+        if (startMinimized && !data.file && !data.filePath) {
+          filePath = null;
+        }
       }
     }
 
@@ -82,6 +89,21 @@ export class Application {
 
     if (this.win) {
       this._setupWindow(windowId, instanceKey);
+      if (startMinimized) {
+        // Hide before anything can paint: this runs in the same
+        // microtask chain as window creation, so the window is in the
+        // minimised state from its very first frame. Fail-open — if
+        // hiding fails, the window simply stays visible.
+        try {
+          if (window.System?.minimizeWindowInstantly) {
+            window.System.minimizeWindowInstantly(this.win.element);
+          } else {
+            this.win.element.style.display = "none";
+          }
+        } catch {
+          this.win.element.style.display = "none";
+        }
+      }
       openWindows.set(windowId, this.win);
     }
 

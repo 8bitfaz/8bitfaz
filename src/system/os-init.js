@@ -146,25 +146,41 @@ export async function initializeOS() {
       // Faz: the About window is the first thing a visitor sees — who he
       // is, his photo, and his reels. (about-faz is a singleton, so this
       // is safe even if hideBootAndSplash runs twice.)
-      // Faz (2 Dec 2026): My World starts minimised and pops up a moment
-      // later, so visitors land on the desktop first and then see the
-      // window arrive — it reads as an interactive desktop, not a page.
-      // Fail-open: any hiccup leaves the window simply open.
+      // Faz (2 Dec 2026, corrected same evening): My World must NOT be
+      // seen open first — the site lands on the desktop, then My World
+      // pops up FROM minimised. So the app is launched with
+      // startMinimized: the window is created already minimised (never
+      // painted visible, no minimise animation to watch), and restored
+      // a moment later. Fail-open: any hiccup leaves the window simply
+      // open and visible, never stuck minimised or missing.
       (async () => {
-        const app = await launchApp("about-faz");
-        const winEl = app?.win?.element;
-        if (!winEl) return;
         try {
-          window.System.minimizeWindow(winEl);
+          const app = await launchApp("about-faz", { startMinimized: true });
+          const winEl = app?.win?.element;
+          if (!winEl) return;
           setTimeout(() => {
             try {
               window.System.restoreWindow(winEl);
             } catch (e) {
-              /* fail open */
+              winEl.style.display = "";
             }
+            // Fail-open safety net: if the restore animation did not
+            // leave the window visible, just show it outright.
+            setTimeout(() => {
+              try {
+                if (winEl.isConnected && !$(winEl).is(":visible")) {
+                  winEl.style.display = "";
+                  winEl.isMinimized = false;
+                  taskbar.updateTaskbarButton(winEl.id, true, false);
+                }
+              } catch (e) {
+                /* nothing more to do */
+              }
+            }, 600);
           }, 900);
         } catch (e) {
-          /* fail open: leave the window open */
+          /* fail open: launch normally so My World still appears */
+          launchApp("about-faz").catch(() => {});
         }
       })();
 
@@ -422,9 +438,10 @@ export async function initializeOS() {
         screensaver.hide();
       }
 
-      // Faz (2 Dec 2026): screensaver kicks in after 30 seconds idle.
+      // Faz (2 Dec 2026): screensaver kicks in after 1 minute idle
+      // (30 seconds was too short, per Faz the same evening).
       const timeoutDuration =
-        getItem(LOCAL_STORAGE_KEYS.SCREENSAVER_TIMEOUT) || 30 * 1000;
+        getItem(LOCAL_STORAGE_KEYS.SCREENSAVER_TIMEOUT) || 60 * 1000;
 
       inactivityTimer = setTimeout(() => {
         screensaver.show();

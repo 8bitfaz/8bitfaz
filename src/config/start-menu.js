@@ -80,7 +80,7 @@ const startMenuConfig = [
       ),
   },
   {
-    label: "Get in touch",
+    label: "hello@8bitfaz.com",
     icon: ICONS.mailMenu[32],
     // mailto: must navigate this page (like taskbar.openExternalLink) —
     // window.open with "_blank" leaves a blank tab behind when the

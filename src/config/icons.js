@@ -102,10 +102,6 @@ export const ICONS = {
   // official art because its SWF is a loader stub whose menu needs the
   // (now offline) Game Homepage server. A shortcut picks its icon up
   // via the "icon" field in its .lnk.json (see file-icon-renderer.js).
-  gameLineRider: {
-    16: new URL("../assets/icons/game-line-rider-16.png", import.meta.url).href,
-    32: new URL("../assets/icons/game-line-rider-48.png", import.meta.url).href,
-  },
   gameHelicopter: {
     16: new URL("../assets/icons/game-helicopter-game-16.png", import.meta.url).href,
     32: new URL("../assets/icons/game-helicopter-game-48.png", import.meta.url).href,
@@ -420,8 +416,8 @@ export const ICONS = {
     32: new URL("../assets/icons/ms_dos-1.png", import.meta.url).href,
   },
   esheep: {
-    16: new URL("../apps/esheep/esheep.webp", import.meta.url).href,
-    32: new URL("../apps/esheep/esheep.webp", import.meta.url).href,
+    16: new URL("../apps/esheep/pikachu-icon-16.png", import.meta.url).href,
+    32: new URL("../apps/esheep/pikachu-icon-32.png", import.meta.url).href,
   },
   minesweeper: {
     16: new URL(
