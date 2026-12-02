@@ -1,4 +1,7 @@
-# Simple workflow for deploying static content to GitHub Pages
+# Deploy static content to GitHub Pages — two-job layout (2 Dec 2026):
+# the build job packages the site, a separate deploy job publishes it.
+# The old single-job version kept failing at the deploy step: it found
+# either 4 copies of the package or 0, never exactly one.
 name: Deploy static content to Pages
 
 on:
@@ -15,18 +18,14 @@ permissions:
   pages: write
   id-token: write
 
-
-# Allow one concurrent deployment
+# Allow one concurrent deployment, without cancelling one in progress
 concurrency:
   group: 'pages'
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Build job: install, build, and upload the site as the Pages artifact
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -44,6 +43,15 @@ jobs:
         with:
           # Upload dist folder
           path: './dist'
+
+  # Deploy job: publish the artifact the build job uploaded
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
