@@ -31,6 +31,7 @@ export class NotepadEditor {
         this.wordWrap = false;
 
         this.codeInput = this.container.querySelector('.codeInput');
+        this.sendBar = this.container.querySelector('.notepad-send-bar');
         this.sendButton = this.container.querySelector('.notepad-send-button');
         if (this.sendButton && this.options.onSend) {
             this.sendButton.addEventListener('click', () => this.options.onSend());
@@ -55,6 +56,15 @@ export class NotepadEditor {
 
         if (this.options.win) {
             this.options.win.on('resize', this.syncPadding.bind(this));
+        }
+    }
+
+    // The "Send to Faz" bar belongs to the fresh brainstorm note only.
+    // When Notepad is displaying an opened file, the app hides the bar
+    // entirely so the layout is stock Notepad again.
+    setSendBarVisible(visible) {
+        if (this.sendBar) {
+            this.sendBar.style.display = visible ? '' : 'none';
         }
     }
 

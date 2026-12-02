@@ -154,28 +154,6 @@ export async function initFileSystem(onProgress) {
       }
     }
 
-    // Game credits — who made the Flash games in this folder.
-    const creditsPath = `${gamesPath}/Game credits.txt`;
-    if (!(await existsAsync(creditsPath))) {
-      await fs.promises.writeFile(
-        creditsPath,
-        [
-          "Flash games — credits",
-          "",
-          "Helicopter Game (2004)",
-          "Bloons (2007) — Ninja Kiwi",
-          "Sushi Cat (2010) — Joey Betz & Jimp (Armor Games)",
-          "Sugar, Sugar (2011) — Bart Bonte",
-          "Red Remover (2009) — Gaz Thomas",
-          "Snail Bob (2010) — Andrey Kovalishin",
-          "Monkey Go Happy (2008) — Pencilkids",
-          "Escaping the Prison (2010) — PuffballsUnited",
-          "",
-          "The games run here with Ruffle, the open-source Flash Player emulator.",
-        ].join("\n"),
-      );
-    }
-
     // Faz's brand folders on the Desktop. Each one opens its Instagram
     // profile in a new browser tab (see DesktopExtension.onOpen) — the
     // folders themselves hold no links any more. Labels are the Instagram

@@ -1634,6 +1634,17 @@ You can also disable this warning by passing {iframes: {ignoreCrossOrigin: true}
     };
 
     $w.bringTitleBarInBounds = () => {
+      // A hidden window (display:none — minimised, or My World starting
+      // minimised at boot) measures as sitting at 0,0, so clamping here
+      // would "correct" its stored position to the top-left corner and
+      // destroy where it actually belongs (Faz, 2 Dec 2026: My World
+      // restored at the far left after its minimised start because a
+      // resize fired while it was hidden). Only clamp visible windows;
+      // once a window is shown again, real resizes clamp it with real
+      // measurements.
+      if ($w.is(":hidden")) {
+        return;
+      }
       // Try to make the titlebar always accessible
       const screen = document.getElementById("screen");
       const rect = screen.getBoundingClientRect();

@@ -39,6 +39,10 @@ export class NotepadApp extends Application {
         this.editor = null;
         this.findWindow = null;
         this.isSending = false;
+        // True while this window holds the fresh brainstorm note (no file
+        // loaded). The "Send to Faz" bar and File-menu entry exist only in
+        // that state; a window displaying an opened file is a plain editor.
+        this.isBrainstormNote = true;
     }
 
     _createWindow() {
@@ -58,38 +62,45 @@ export class NotepadApp extends Application {
     }
 
     _createMenuBar() {
+        const fileMenu = [
+            {
+                label: "&New",
+                shortcutLabel: "Ctrl+N",
+                action: () => this.clearContent(),
+            },
+            {
+                label: "&Open...",
+                shortcutLabel: "Ctrl+O",
+                action: () => this.openFile(),
+            },
+            {
+                label: "&Save",
+                shortcutLabel: "Ctrl+S",
+                action: () => this.saveFile(),
+            },
+            {
+                label: "Save &As...",
+                action: () => this.saveAs(),
+            },
+        ];
+        // "Send to Faz" is part of the fresh brainstorm note only; a window
+        // showing an opened file (e.g. Game credits.txt) doesn't get it.
+        if (this.isBrainstormNote) {
+            fileMenu.push({
+                label: "Send to &Faz",
+                action: () => this.sendToFaz(),
+                enabled: () => !this.isSending,
+            });
+        }
+        fileMenu.push(
+            "MENU_DIVIDER",
+            {
+                label: "E&xit",
+                action: () => this.win.close(),
+            },
+        );
         return new MenuBar({
-            "&File": [
-                {
-                    label: "&New",
-                    shortcutLabel: "Ctrl+N",
-                    action: () => this.clearContent(),
-                },
-                {
-                    label: "&Open...",
-                    shortcutLabel: "Ctrl+O",
-                    action: () => this.openFile(),
-                },
-                {
-                    label: "&Save",
-                    shortcutLabel: "Ctrl+S",
-                    action: () => this.saveFile(),
-                },
-                {
-                    label: "Save &As...",
-                    action: () => this.saveAs(),
-                },
-                {
-                    label: "Send to &Faz",
-                    action: () => this.sendToFaz(),
-                    enabled: () => !this.isSending,
-                },
-                "MENU_DIVIDER",
-                {
-                    label: "E&xit",
-                    action: () => this.win.close(),
-                },
-            ],
+            "&File": fileMenu,
             "&Edit": [
                 {
                     label: "&Undo",
@@ -211,6 +222,12 @@ export class NotepadApp extends Application {
 
         this.updateTitle();
 
+        // Launched with file data (a path/URL string, or a file object):
+        // this window is a file viewer, not the brainstorm note.
+        if (data) {
+            this.setBrainstormNote(false);
+        }
+
         if (typeof data === "string") {
             const isZenFSPath = data.startsWith('/') && !data.startsWith('http');
             if (isZenFSPath) {
@@ -329,6 +346,7 @@ export class NotepadApp extends Application {
                 this.editor.setValue(event.target.result);
                 this.isDirty = false;
                 this.updateTitle();
+                this.setBrainstormNote(false);
             };
             reader.readAsText(file);
         });
@@ -659,10 +677,7 @@ export class NotepadApp extends Application {
     updateTitle() {
         const dirtyIndicator = this.isDirty ? '*' : '';
         this.win.title(`${dirtyIndicator}${this.fileName} - Notepad`);
-        if (this.win) {
-            this.menuBar = this._createMenuBar();
-            this.win.setMenuBar(this.menuBar);
-        }
+        this.refreshMenuBar();
     }
 
     previewMarkdown() {
@@ -734,6 +749,7 @@ export class NotepadApp extends Application {
                 this.isDirty = false;
                 this.updateTitle();
                 this.setLanguage(this.getLanguageFromExtension(this.fileName));
+                this.setBrainstormNote(false);
             } catch (e) {
                 console.error("Error opening file:", e);
                 ShowDialogWindow({
@@ -752,6 +768,8 @@ export class NotepadApp extends Application {
         this.zenfsPath = null;
         this.isDirty = false;
         this.updateTitle();
+        // File > New goes back to a fresh note, so the send UI returns.
+        this.setBrainstormNote(true);
     }
 
     async saveFile() {
@@ -805,6 +823,35 @@ export class NotepadApp extends Application {
                     buttons: [{ label: "OK", isDefault: true }],
                 });
             }
+        }
+    }
+
+    // Rebuild the window's menu bar from the current state. The replaced
+    // bar's keyboard scope is detached first: os-gui's setMenuBar removes
+    // the old bar's element but leaves its Alt-key listener on the window
+    // element, and the earliest listener wins (it preventDefaults the
+    // event), so without the detach, Alt+F would keep opening the FIRST
+    // bar's menu — with a stale "Send to Faz" entry after the state flips.
+    refreshMenuBar() {
+        if (!this.win) return;
+        if (this.menuBar) {
+            this.menuBar.setKeyboardScope();
+        }
+        this.menuBar = this._createMenuBar();
+        this.win.setMenuBar(this.menuBar);
+    }
+
+    // Switch between the fresh brainstorm note (with "Send to Faz") and a
+    // window displaying an opened file (without it). Keeps the editor's
+    // send bar and the File menu in sync with the state.
+    setBrainstormNote(value) {
+        const changed = this.isBrainstormNote !== value;
+        this.isBrainstormNote = value;
+        if (this.editor) {
+            this.editor.setSendBarVisible(value);
+        }
+        if (changed) {
+            this.refreshMenuBar();
         }
     }
 
@@ -887,10 +934,7 @@ export class NotepadApp extends Application {
             this.editor.setLanguage(lang);
         }
         // Update menu state
-        if (this.win) {
-            this.menuBar = this._createMenuBar();
-            this.win.setMenuBar(this.menuBar);
-        }
+        this.refreshMenuBar();
     }
 
     getInlineStyledHTML() {
