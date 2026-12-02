@@ -1,4 +1,4 @@
-import { ICONS, SHORTCUT_OVERLAY } from '../../../config/icons.js';
+import { ICONS } from '../../../config/icons.js';
 import { getAssociation } from '../../../system/directory.js';
 import { getDisplayName, getPathName } from '../navigation/path-utils.js';
 import { RecycleBinManager } from '../file-operations/recycle-bin-manager.js';
@@ -237,38 +237,19 @@ export async function renderFileIcon(fileName, fullPath, isDir, options = {}) {
   iconImg16.draggable = false;
   iconWrapper.appendChild(iconImg16);
 
-  if (isShortcut) {
-    const overlayImg32 = document.createElement("img");
-    overlayImg32.src = SHORTCUT_OVERLAY[32];
-    overlayImg32.className = "shortcut-overlay shortcut-overlay-32 icon-32";
-    overlayImg32.draggable = false;
-    iconWrapper.appendChild(overlayImg32);
-
-    const overlayImg16 = document.createElement("img");
-    overlayImg16.src = SHORTCUT_OVERLAY[16];
-    overlayImg16.className = "shortcut-overlay shortcut-overlay-16 icon-16";
-    overlayImg16.draggable = false;
-    iconWrapper.appendChild(overlayImg16);
-  }
+  // Faz (2 Dec 2026): no shortcut arrow overlays on any icon. The
+  // .lnk.json files still work as shortcuts; they just render with the
+  // plain app icon, on the desktop and in Explorer windows alike.
 
   iconInner.appendChild(iconWrapper);
 
-  // Set CSS variables for icon and overlay URLs to support advanced highlighting
+  // Set CSS variables for icon URLs to support advanced highlighting.
+  // The overlay variables stay "none" so selected icons highlight with
+  // the plain icon too.
   iconDiv.style.setProperty("--icon-url-32", `url("${iconObj[32]}")`);
   iconDiv.style.setProperty("--icon-url-16", `url("${iconObj[16]}")`);
-  if (isShortcut) {
-    iconDiv.style.setProperty(
-      "--overlay-url-32",
-      `url("${SHORTCUT_OVERLAY[32]}")`,
-    );
-    iconDiv.style.setProperty(
-      "--overlay-url-16",
-      `url("${SHORTCUT_OVERLAY[16]}")`,
-    );
-  } else {
-    iconDiv.style.setProperty("--overlay-url-32", "none");
-    iconDiv.style.setProperty("--overlay-url-16", "none");
-  }
+  iconDiv.style.setProperty("--overlay-url-32", "none");
+  iconDiv.style.setProperty("--overlay-url-16", "none");
 
   const label = document.createElement("div");
   label.className = "icon-label";

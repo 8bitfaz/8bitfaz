@@ -1,104 +1,87 @@
 import { appManager } from '../../system/app-manager.js';
 
+// Faz (2 Dec 2026): the desktop pet is Pikachu now, not the sheep.
+// The animation set is the desktopPet database's Pikachu (by michelle!),
+// vendored locally under public/pets/ because the web-esheep library
+// requires the animation XML on the same origin. The spritesheet is
+// embedded in the XML as base64, so the one file is the whole pet.
+const PET_XML = `${import.meta.env.BASE_URL}pets/pikachu/animations.xml`;
+
 let sheepInstances = [];
 let eSheepAppInstance = null;
-let observer = null;
 
 function makeDraggable(sheep) {
-    let offset = { top: 0, left: 0 };
-    let targetX = 0;
-    let targetY = 0;
-    let dragUpdateLoop = null;
+    // The current web-esheep library exposes the pet element as
+    // sheep.DOMdiv (there is no DOMsheep and no .esheep class any more,
+    // so the old MutationObserver approach never attached). Mouse
+    // dragging is built into the library: it sets sheep.dragging and
+    // follows sheep.imageX / imageY. Touch gets the same behaviour by
+    // driving those same fields from pointer events (2 Dec 2026).
+    const div = sheep.DOMdiv;
+    if (!div) return;
+    // Pointer events only stream reliably on touch when the browser is
+    // told not to take the gesture over for scrolling/zooming.
+    div.style.touchAction = "none";
 
-    const el = sheep.DOMsheep;
+    let activePointerId = null;
 
-    function getEventCoords(e) {
-        const originalEvent = e.originalEvent || e;
-        const touch = originalEvent.touches && originalEvent.touches[0];
-        return touch || e;
+    function pointerMove(e) {
+        if (e.pointerId !== activePointerId) return;
+        sheep.imageX = parseInt(e.clientX) - sheep.imageW / 2;
+        sheep.imageY = parseInt(e.clientY) - sheep.imageH / 2;
+        div.style.left = sheep.imageX + "px";
+        div.style.top = sheep.imageY + "px";
     }
 
-    function calculateClickOffset(e) {
-        const coords = getEventCoords(e);
-        const o = el.offset();
-        return {
-            top: coords.pageY - o.top,
-            left: coords.pageX - o.left,
-        };
+    function pointerEnd(e) {
+        if (e.pointerId !== activePointerId) return;
+        activePointerId = null;
+        sheep.dragging = false;
+        window.removeEventListener("pointermove", pointerMove);
+        window.removeEventListener("pointerup", pointerEnd);
+        window.removeEventListener("pointercancel", pointerEnd);
     }
 
-    function updateLocation() {
-        el.css({ top: targetY, left: targetX });
-        dragUpdateLoop = window.requestAnimationFrame(updateLocation);
-    }
-
-    function dragMove(e) {
-        e.preventDefault();
-        const coords = getEventCoords(e);
-        targetX = coords.pageX - offset.left;
-        targetY = coords.pageY - offset.top;
-    }
-
-    function finishDrag() {
-        window.cancelAnimationFrame(dragUpdateLoop);
-        $(window).off("touchmove", dragMove);
-        $(window).off("touchend", finishDrag);
-        if (sheep.Resume) sheep.Resume();
-    }
-
-    function startDrag(e) {
-        if (sheep.Pause) sheep.Pause();
-        offset = calculateClickOffset(e);
-
-        $(window).on("touchmove", dragMove);
-        $(window).on("touchend", finishDrag);
-
-        dragUpdateLoop = window.setTimeout(updateLocation, 10);
-    }
-
-    el.on("touchstart", (e) => {
-        e.preventDefault();
-        startDrag(e);
-    });
-}
-
-function setupObserver() {
-    if (observer) return;
-
-    observer = new MutationObserver((mutations) => {
-        mutations.forEach((mutation) => {
-            mutation.addedNodes.forEach((node) => {
-                if (node.nodeType === 1 && node.classList.contains('esheep')) {
-                    const sheepInstance = sheepInstances.find(s => s.DOMsheep[0] === node);
-                    if (sheepInstance) {
-                        makeDraggable(sheepInstance);
+    div.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse") return; // library handles mouse
+        activePointerId = e.pointerId;
+        sheep.dragging = true;
+        // Play the "drag" pose, like the library's own mouse drag does.
+        try {
+            const anims = sheep.xmlDoc?.getElementsByTagName("animation");
+            if (anims) {
+                for (let k = 0; k < anims.length; k++) {
+                    if (anims[k].getElementsByTagName("name")[0]?.textContent === "drag") {
+                        sheep.animationId = anims[k].getAttribute("id");
+                        sheep.animationStep = 0;
+                        sheep.animationNode = anims[k];
+                        break;
                     }
                 }
-            });
-        });
+            }
+        } catch (err) {
+            /* the drag itself still works without the pose */
+        }
+        window.addEventListener("pointermove", pointerMove);
+        window.addEventListener("pointerup", pointerEnd);
+        window.addEventListener("pointercancel", pointerEnd);
     });
-
-    const desktop = document.getElementById('screen');
-    observer.observe(desktop, { childList: true, subtree: true });
 }
 
 export function closeAllESheep() {
   sheepInstances.forEach((sheep) => sheep.remove());
   sheepInstances = [];
-  if (observer) {
-    observer.disconnect();
-    observer = null;
-  }
 }
 
 export function getESheepMenuItems(app) {
   return [
     {
-      label: "Add another sheep",
+      label: "Add another Pikachu",
       action: () => {
         const newSheep = new window.eSheep();
-        newSheep.Start();
+        newSheep.Start(PET_XML);
         sheepInstances.push(newSheep);
+        makeDraggable(newSheep);
       },
     },
     "MENU_DIVIDER",
@@ -123,15 +106,8 @@ export function launchESheepApp(app) {
     eSheepAppInstance = app;
   }
 
-  setupObserver();
-
-  if (sheepInstances.length === 0) {
-    const firstSheep = new window.eSheep();
-    firstSheep.Start();
-    sheepInstances.push(firstSheep);
-  } else {
-    const newSheep = new window.eSheep();
-    newSheep.Start();
-    sheepInstances.push(newSheep);
-  }
+  const newSheep = new window.eSheep();
+  newSheep.Start(PET_XML);
+  sheepInstances.push(newSheep);
+  makeDraggable(newSheep);
 }

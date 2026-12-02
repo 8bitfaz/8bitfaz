@@ -96,6 +96,48 @@ export const ICONS = {
     16: new URL("../assets/icons/gameboy-16.png", import.meta.url).href,
     32: new URL("../assets/icons/gameboy-48.png", import.meta.url).href,
   },
+  // Per-game icons for the Games folder shortcuts (round 9, Dec 2026):
+  // square crops from each game's own title screen, captured through
+  // the site's Ruffle player — Red Remover's is cropped from the game's
+  // official art because its SWF is a loader stub whose menu needs the
+  // (now offline) Game Homepage server. A shortcut picks its icon up
+  // via the "icon" field in its .lnk.json (see file-icon-renderer.js).
+  gameLineRider: {
+    16: new URL("../assets/icons/game-line-rider-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/game-line-rider-48.png", import.meta.url).href,
+  },
+  gameHelicopter: {
+    16: new URL("../assets/icons/game-helicopter-game-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/game-helicopter-game-48.png", import.meta.url).href,
+  },
+  gameBloons: {
+    16: new URL("../assets/icons/game-bloons-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/game-bloons-48.png", import.meta.url).href,
+  },
+  gameSushiCat: {
+    16: new URL("../assets/icons/game-sushi-cat-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/game-sushi-cat-48.png", import.meta.url).href,
+  },
+  gameSugarSugar: {
+    16: new URL("../assets/icons/game-sugar-sugar-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/game-sugar-sugar-48.png", import.meta.url).href,
+  },
+  gameRedRemover: {
+    16: new URL("../assets/icons/game-red-remover-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/game-red-remover-48.png", import.meta.url).href,
+  },
+  gameSnailBob: {
+    16: new URL("../assets/icons/game-snail-bob-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/game-snail-bob-48.png", import.meta.url).href,
+  },
+  gameMonkeyGoHappy: {
+    16: new URL("../assets/icons/game-monkey-go-happy-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/game-monkey-go-happy-48.png", import.meta.url).href,
+  },
+  gameEscapingPrison: {
+    16: new URL("../assets/icons/game-escaping-the-prison-16.png", import.meta.url).href,
+    32: new URL("../assets/icons/game-escaping-the-prison-48.png", import.meta.url).href,
+  },
   // Real Windows 98-era envelope (MAIL.ICO from the therenegar/
   // retro-icons library of genuine Win98 icons) for the Contact Faz
   // desktop shortcut (mailto:) — 48px file for the desktop icon.

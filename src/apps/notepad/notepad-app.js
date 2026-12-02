@@ -38,6 +38,7 @@ export class NotepadApp extends Application {
         this.win = null;
         this.editor = null;
         this.findWindow = null;
+        this.isSending = false;
     }
 
     _createWindow() {
@@ -77,6 +78,11 @@ export class NotepadApp extends Application {
                 {
                     label: "Save &As...",
                     action: () => this.saveAs(),
+                },
+                {
+                    label: "Send to &Faz",
+                    action: () => this.sendToFaz(),
+                    enabled: () => !this.isSending,
                 },
                 "MENU_DIVIDER",
                 {
@@ -187,7 +193,8 @@ export class NotepadApp extends Application {
             onInput: () => {
                 this.isDirty = true;
                 this.updateTitle();
-            }
+            },
+            onSend: () => this.sendToFaz(),
         });
 
         this.editor.setWordWrap(this.wordWrap);
@@ -798,6 +805,70 @@ export class NotepadApp extends Application {
                     buttons: [{ label: "OK", isDefault: true }],
                 });
             }
+        }
+    }
+
+    updateSendState() {
+        if (this.editor && this.editor.sendButton) {
+            this.editor.sendButton.disabled = this.isSending;
+            this.editor.sendButton.textContent = this.isSending ? 'Sending...' : 'Send to Faz';
+        }
+        if (this.win) {
+            const menus = this.win.element.querySelector('.menus');
+            if (menus) menus.dispatchEvent(new CustomEvent('update'));
+        }
+    }
+
+    async sendToFaz() {
+        if (this.isSending || !this.editor) return;
+
+        // Only the visitor's own text is sent; the prompt line above the
+        // editor is a separate element and is never included.
+        const message = this.editor.getValue();
+        if (!message.trim()) {
+            ShowDialogWindow({
+                title: 'Notepad',
+                text: "There's nothing to send yet. Write something first!",
+                buttons: [{ label: 'OK', isDefault: true }],
+            });
+            return;
+        }
+
+        this.isSending = true;
+        this.updateSendState();
+        try {
+            const response = await fetch('https://formspree.io/f/xeagywgl', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({
+                    message: message,
+                    _subject: 'New Notepad message from 8bitfaz.com',
+                }),
+            });
+            if (!response.ok) {
+                throw new Error(`Formspree responded with status ${response.status}`);
+            }
+            ShowDialogWindow({
+                title: 'Notepad',
+                text: 'Thanks, your message has been sent. Faz will read it.',
+                buttons: [{ label: 'OK', isDefault: true }],
+            });
+            this.editor.setValue('');
+            this.isDirty = false;
+            this.updateTitle();
+        } catch (error) {
+            console.error('Error sending Notepad message:', error);
+            ShowDialogWindow({
+                title: 'Notepad',
+                text: 'Sorry, your message could not be sent. Please try again in a moment.',
+                buttons: [{ label: 'OK', isDefault: true }],
+            });
+        } finally {
+            this.isSending = false;
+            this.updateSendState();
         }
     }
 

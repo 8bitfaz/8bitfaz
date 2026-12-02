@@ -443,6 +443,13 @@
         }
         top_level_highlight(menus_key);
         menu_popup_el.dispatchEvent(new CustomEvent("update", {}));
+        // The per-item enabled/checked state listeners live on the
+        // MenuPopup's own element, not on this wrapper — events dispatched
+        // on the wrapper never reach them (events bubble up, not down).
+        // Without this, items whose `enabled` is a function (e.g. Paint's
+        // Undo, enabled only once there is something to undo) keep the
+        // state they had when the popup was first built.
+        menu_popup.element.dispatchEvent(new CustomEvent("update", {}));
         selecting_menus = true;
         menu_popup_el.focus({ preventScroll: true });
         setActiveMenuPopup(menu_popup);

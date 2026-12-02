@@ -129,13 +129,20 @@ export async function initFileSystem(onProgress) {
       { name: "Solitaire.lnk.json", appId: "solitaire" },
       { name: "Spider Solitaire.lnk.json", appId: "spider-solitaire" },
       { name: "FreeCell.lnk.json", appId: "freecell" },
-      // Faz's Flash games (Ruffle). Keyboard-needed games say so in the title.
-      { name: "Line Rider.lnk.json", appId: "flash-player", args: "games/line-rider.swf" },
-      { name: "QWOP (Keyboard needed).lnk.json", appId: "flash-player", args: "games/qwop.swf" },
-      { name: "Helicopter Game.lnk.json", appId: "flash-player", args: "games/helicopter-game.swf" },
-      { name: "N (Keyboard needed).lnk.json", appId: "flash-player", args: "games/n.swf" },
-      { name: "Bloons.lnk.json", appId: "flash-player", args: "games/bloons.swf" },
-      { name: "Fancy Pants (Keyboard needed).lnk.json", appId: "flash-player", args: "games/fancy-pants-world-1.swf" },
+      // Faz's Flash games (Ruffle), all mouse/touch. The keyboard games
+      // (QWOP, N, Fancy Pants World 1) were removed in round 9 — the C:
+      // drive is in-memory and re-seeded fresh every load, so dropping
+      // them from this seed list removes them for every visitor.
+      { name: "Line Rider.lnk.json", appId: "flash-player", args: "games/line-rider.swf", icon: "gameLineRider" },
+      { name: "Helicopter Game.lnk.json", appId: "flash-player", args: "games/helicopter-game.swf", icon: "gameHelicopter" },
+      { name: "Bloons.lnk.json", appId: "flash-player", args: "games/bloons.swf", icon: "gameBloons" },
+      // Round 9 additions (Dec 2026): all mouse/touch only, no keyboard label.
+      { name: "Sushi Cat.lnk.json", appId: "flash-player", args: "games/sushi-cat.swf", icon: "gameSushiCat" },
+      { name: "Sugar, Sugar.lnk.json", appId: "flash-player", args: "games/sugar-sugar.swf", icon: "gameSugarSugar" },
+      { name: "Red Remover.lnk.json", appId: "flash-player", args: "games/red-remover.swf", icon: "gameRedRemover" },
+      { name: "Snail Bob.lnk.json", appId: "flash-player", args: "games/snail-bob.swf", icon: "gameSnailBob" },
+      { name: "Monkey Go Happy.lnk.json", appId: "flash-player", args: "games/monkey-go-happy.swf", icon: "gameMonkeyGoHappy" },
+      { name: "Escaping the Prison.lnk.json", appId: "flash-player", args: "games/escaping-the-prison.swf", icon: "gameEscapingPrison" },
     ];
 
     for (const game of games) {
@@ -157,11 +164,14 @@ export async function initFileSystem(onProgress) {
           "Flash games — credits",
           "",
           "Line Rider (2006) — Boštjan Čadež",
-          "QWOP (2008) — Bennett Foddy",
           "Helicopter Game (2004)",
-          "N, The Way of the Ninja (2004) — Metanet Software",
           "Bloons (2007) — Ninja Kiwi",
-          "Fancy Pants Adventures: World 1 (2006) — Brad Borne",
+          "Sushi Cat (2010) — Joey Betz & Jimp (Armor Games)",
+          "Sugar, Sugar (2011) — Bart Bonte",
+          "Red Remover (2009) — Gaz Thomas",
+          "Snail Bob (2010) — Andrey Kovalishin",
+          "Monkey Go Happy (2008) — Pencilkids",
+          "Escaping the Prison (2010) — PuffballsUnited",
           "",
           "The games run here with Ruffle, the open-source Flash Player emulator.",
         ].join("\n"),

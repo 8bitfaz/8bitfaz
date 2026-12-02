@@ -82,7 +82,12 @@ const startMenuConfig = [
   {
     label: "Get in touch",
     icon: ICONS.mailMenu[32],
-    action: () => window.open("mailto:hello@8bitfaz.com", "_blank", "noopener"),
+    // mailto: must navigate this page (like taskbar.openExternalLink) —
+    // window.open with "_blank" leaves a blank tab behind when the
+    // visitor cancels their mail app (2 Dec 2026).
+    action: () => {
+      window.location.href = "mailto:hello@8bitfaz.com";
+    },
   },
 ];
 

@@ -146,7 +146,27 @@ export async function initializeOS() {
       // Faz: the About window is the first thing a visitor sees — who he
       // is, his photo, and his reels. (about-faz is a singleton, so this
       // is safe even if hideBootAndSplash runs twice.)
-      launchApp("about-faz");
+      // Faz (2 Dec 2026): My World starts minimised and pops up a moment
+      // later, so visitors land on the desktop first and then see the
+      // window arrive — it reads as an interactive desktop, not a page.
+      // Fail-open: any hiccup leaves the window simply open.
+      (async () => {
+        const app = await launchApp("about-faz");
+        const winEl = app?.win?.element;
+        if (!winEl) return;
+        try {
+          window.System.minimizeWindow(winEl);
+          setTimeout(() => {
+            try {
+              window.System.restoreWindow(winEl);
+            } catch (e) {
+              /* fail open */
+            }
+          }, 900);
+        } catch (e) {
+          /* fail open: leave the window open */
+        }
+      })();
 
       // Stale tab after a redeploy (28 Nov 2026): if the page reloaded
       // itself because an app failed to launch from a tab left open
@@ -402,8 +422,9 @@ export async function initializeOS() {
         screensaver.hide();
       }
 
+      // Faz (2 Dec 2026): screensaver kicks in after 30 seconds idle.
       const timeoutDuration =
-        getItem(LOCAL_STORAGE_KEYS.SCREENSAVER_TIMEOUT) || 5 * 60 * 1000;
+        getItem(LOCAL_STORAGE_KEYS.SCREENSAVER_TIMEOUT) || 30 * 1000;
 
       inactivityTimer = setTimeout(() => {
         screensaver.show();

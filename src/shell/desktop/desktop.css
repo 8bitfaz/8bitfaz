@@ -87,7 +87,11 @@ html {
        starts Partnerships. auto-fill would give taller screens more rows
        and push Partnerships out of the top of column 2. */
     grid-template-rows: repeat(6, 116px);
-    grid-auto-columns: 104px;
+    /* 118px columns (was 104px, 2 Dec 2026): the second column sits a
+       bit further right so Freelance Productions and Consultations is
+       not crowded against @food.i.cant.read, especially on phones.
+       Keep in sync with gridX in desktop.js. */
+    grid-auto-columns: 118px;
     gap: 0;
     align-content: start;
     padding: 5px;
@@ -183,11 +187,14 @@ html {
    size as desktop (48px icons, 13px labels) and just tighten the grid
    spacing on narrow viewports only; desktop is untouched. Rows 116px
    -> 104px (6 x 104 + padding fits the 390x700 phone viewport above
-   the 34px taskbar), columns 104px -> 96px. */
+   the 34px taskbar), columns 104px -> 96px.
+   2 Dec 2026 (Faz): columns back up to 110px — the second column was
+   crowding the first (Freelance Productions and Consultations against
+   @food.i.cant.read); the +14px matches the desktop widening. */
 @media (max-width: 480px) {
     .desktop {
         grid-template-rows: repeat(6, 104px);
-        grid-auto-columns: 96px;
+        grid-auto-columns: 110px;
     }
     /* Uniform height on phone too, at the standard 48px (not smaller):
        the phone icons keep the size Faz asked for, just evened out so

@@ -12,6 +12,19 @@
     user-select: none;
 }
 
+/* Send bar under the prompt: one Win98 button that posts the note to Faz. */
+.notepad-send-bar {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: flex-end;
+    padding: 4px;
+}
+
+.notepad-send-button {
+    min-width: 110px;
+    padding: 3px 10px;
+}
+
 .editor-wrapper {
     position: relative;
     background: white;

@@ -11,7 +11,10 @@ export class NotepadEditor {
 
     _getHTML() {
         return `
-            <div class="notepad-prompt">feel free to brainstorm some ideas here:<br></div>
+            <div class="notepad-prompt">Feel free to brainstorm here, send me an idea, suggestions, or write me something. I will read it.<br></div>
+            <div class="notepad-send-bar">
+                <button class="notepad-send-button" type="button">Send to Faz</button>
+            </div>
             <div class="editor-wrapper">
                 <pre><code class="highlighted"></code></pre>
                 <textarea class="codeInput" spellcheck="false"></textarea>
@@ -28,6 +31,10 @@ export class NotepadEditor {
         this.wordWrap = false;
 
         this.codeInput = this.container.querySelector('.codeInput');
+        this.sendButton = this.container.querySelector('.notepad-send-button');
+        if (this.sendButton && this.options.onSend) {
+            this.sendButton.addEventListener('click', () => this.options.onSend());
+        }
         this.highlighted = this.container.querySelector('.highlighted');
         this.statusText = this.container.querySelector('.statusText');
         this.lineCount = this.container.querySelector('.lineCount');

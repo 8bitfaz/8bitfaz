@@ -35,6 +35,43 @@ export class PaintApp extends Application {
         return new File([buffer], name);
     }
 
+    // Phone-friendly saving: on touch devices, offer the drawing through
+    // the Web Share API as an image file, so the native share sheet can
+    // put it straight into Photos ("Save Image"). Returns "shared" when
+    // the sheet completed, "cancelled" when the visitor dismissed it
+    // (treated like cancelling a save dialog: no save, no fallback), and
+    // "unavailable" when file sharing isn't supported or failed, in
+    // which case the caller falls back to the plain download.
+    async _tryShareImageFile(blob, fileName) {
+        try {
+            if (typeof navigator === "undefined" ||
+                typeof navigator.share !== "function" ||
+                typeof navigator.canShare !== "function") {
+                return "unavailable";
+            }
+            // Only take the share path where touch is the primary way of
+            // pointing (phones/tablets). Desktops — including touch-screen
+            // laptops, whose primary pointer is fine — keep downloading.
+            const coarsePointer = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+            const touchOnly = (navigator.maxTouchPoints || 0) > 0 &&
+                !(window.matchMedia?.("(pointer: fine)").matches ?? false);
+            if (!coarsePointer && !touchOnly) {
+                return "unavailable";
+            }
+            const file = new File([blob], fileName, { type: blob.type || "image/png" });
+            if (!navigator.canShare({ files: [file] })) {
+                return "unavailable";
+            }
+            await navigator.share({ files: [file] });
+            return "shared";
+        } catch (error) {
+            if (error && error.name === "AbortError") {
+                return "cancelled";
+            }
+            return "unavailable";
+        }
+    }
+
     _setupSystemHooks() {
         window.systemHooks = window.systemHooks || {};
 
@@ -62,15 +99,33 @@ export class PaintApp extends Application {
         window.systemHooks.showSaveFileDialog = async ({ formats, defaultFileName, defaultFileFormatID, getBlob, savedCallbackUnreliable }) => {
             const format = formats.find((f) => f.formatID === defaultFileFormatID) || formats[0];
             const blob = await getBlob(format.formatID);
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
             // jsPaint passes the bare name ("untitled") with no extension;
             // a download with no extension lands as "untitled.txt", so
             // give it the format's extension (e.g. untitled.png).
             const ext = (format.extensions && format.extensions[0]) || "png";
             const base = (defaultFileName || "untitled").replace(/\.[a-z0-9]+$/i, "");
-            a.download = `${base}.${ext}`;
+            const downloadName = `${base}.${ext}`;
+            // On phones, try the native share sheet first (Save Image
+            // into Photos beats a download that may open in a new tab or
+            // seem to do nothing). "cancelled" means the visitor backed
+            // out of the sheet, so stop there like a cancelled dialog.
+            const shareResult = await this._tryShareImageFile(blob, downloadName);
+            if (shareResult === "cancelled") {
+                return;
+            }
+            if (shareResult === "shared") {
+                savedCallbackUnreliable?.({
+                    newFileName: downloadName,
+                    newFileFormatID: format.formatID,
+                    newFileHandle: null,
+                    newBlob: blob,
+                });
+                return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = downloadName;
             document.body.appendChild(a);
             a.click();
             a.remove();

@@ -83,7 +83,7 @@ class DesktopController {
       layout.order = sortedInfos.map((info) => info.name);
       layout.positions = {};
     } else {
-      const gridX = 104;
+      const gridX = 118;
       const gridY = 116;
       const containerHeight = this.iconContainer.clientHeight || 600;
       // Faz's desktop layout: 6 rows per column on every screen size, so
@@ -350,6 +350,12 @@ class DesktopController {
         const data = JSON.parse(content);
         if (data.type === "shortcut") {
           if (data.url) {
+            // mailto: links must navigate this page, not open a blank
+            // tab (same rule as taskbar.openExternalLink, 2 Dec 2026).
+            if (data.url.startsWith("mailto:")) {
+              window.location.href = data.url;
+              return;
+            }
             // Internet shortcut: open the link in a new browser tab.
             window.open(data.url, "_blank", "noopener");
             return;
@@ -477,7 +483,7 @@ async function refreshIcons() {
           iconDiv.style.left = `${layout.positions[file].x}px`;
           iconDiv.style.top = `${layout.positions[file].y}px`;
         } else {
-          const gridX = 104;
+          const gridX = 118;
           const gridY = 116;
           const containerHeight = desktop.clientHeight || 600;
           // Faz's desktop layout: 6 rows per column on every screen size.

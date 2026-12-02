@@ -8,11 +8,14 @@ import { isZenFSPath, getZenFSFileAsBlob } from '../../system/zenfs-utils.js';
 
 const GAME_TITLES = {
   "games/line-rider.swf": "Line Rider",
-  "games/qwop.swf": "QWOP (Keyboard needed)",
   "games/helicopter-game.swf": "Helicopter Game",
-  "games/n.swf": "N (Keyboard needed)",
   "games/bloons.swf": "Bloons",
-  "games/fancy-pants-world-1.swf": "Fancy Pants (Keyboard needed)",
+  "games/sushi-cat.swf": "Sushi Cat",
+  "games/sugar-sugar.swf": "Sugar, Sugar",
+  "games/red-remover.swf": "Red Remover",
+  "games/snail-bob.swf": "Snail Bob",
+  "games/monkey-go-happy.swf": "Monkey Go Happy",
+  "games/escaping-the-prison.swf": "Escaping the Prison",
 };
 
 export class FlashPlayerApp extends Application {
@@ -33,7 +36,7 @@ export class FlashPlayerApp extends Application {
   }
 
   _createWindow(filePath) {
-    // Per-game window title (keyboard-needed games say so in the title).
+    // Per-game window title.
     if (filePath && typeof filePath === "string" && GAME_TITLES[filePath]) {
       this.title = GAME_TITLES[filePath];
     }
