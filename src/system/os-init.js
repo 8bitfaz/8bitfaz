@@ -164,6 +164,12 @@ export async function initializeOS() {
             } catch (e) {
               winEl.style.display = "";
             }
+            // v15: the window was laid out while hidden (minimised
+            // start). Once it pops up, fire one resize pass so every
+            // app re-measures against its real, visible geometry.
+            requestAnimationFrame(() => {
+              window.dispatchEvent(new Event("resize"));
+            });
             // Fail-open safety net: if the restore animation did not
             // leave the window visible, just show it outright.
             setTimeout(() => {
@@ -206,6 +212,49 @@ export async function initializeOS() {
       if (!splashScreenVisible) {
         await hideBootAndSplash();
       }
+      // v15: once the webfonts land, run one re-measure pass — anything
+      // laid out with fallback font metrics (windows opened during
+      // boot, Notepad's padding math) settles to its final geometry.
+      try {
+        document.fonts?.ready.then(() => {
+          window.dispatchEvent(new Event("resize"));
+        });
+      } catch {
+        /* fonts API unavailable — nothing to do */
+      }
+      // v15: warm the app chunks + reel posters for the content
+      // windows during idle time, so first opens paint complete
+      // instead of trickling in over a phone connection. Best-effort:
+      // any failure just means the open loads them the old way.
+      const runIdle =
+        window.requestIdleCallback ||
+        ((cb) => setTimeout(() => cb(), 2500));
+      runIdle(
+        async () => {
+          try {
+            const { appRegistry } = await import("../config/app-registry.js");
+            for (const id of [
+              "about-faz",
+              "partnerships",
+              "freelance-work",
+              "notepad",
+            ]) {
+              try {
+                await appRegistry[id]?.importApp();
+              } catch {
+                /* one bad chunk must not stop the others */
+              }
+            }
+            const { prefetchReelThumbs } = await import(
+              "../shared/utils/instagram-embed.js"
+            );
+            prefetchReelThumbs();
+          } catch {
+            /* prefetch is an optimisation only */
+          }
+        },
+        { timeout: 5000 },
+      );
     }
 
     await executeBootStep(async () => {

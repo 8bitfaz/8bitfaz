@@ -35,6 +35,10 @@ body > .window-titlebar {
     white-space: nowrap;
     overflow: hidden;
     flex-shrink: 0;
+    /* v15: belt-and-braces with the inline style $Window sets — a
+       titlebar touch must always be a window drag, never a page
+       scroll or browser gesture. */
+    touch-action: none;
 }
 .os-window .window-title-area {
     position: relative;

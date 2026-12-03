@@ -11,7 +11,42 @@ const thumbModules = import.meta.glob(
   "../../assets/reel-thumbs/*.jpg",
   { eager: true, query: "?url", import: "default" },
 );
-const thumbUrl = (id) => thumbModules[`../../assets/reel-thumbs/${id}.jpg`] || "";
+// v15: right-sized derivatives sit next to each original poster —
+// `<id>-s.jpg` (144px wide) for the 48px rows and `<id>-m.jpg` (480px
+// wide) for the grid/large posters. The full-size originals (190–376KB
+// each) made windows look like they took ages to open on a phone
+// connection; the derivatives are ~12KB / ~73KB and are displayed at
+// 48–400px, so nothing looks different once loaded.
+const thumbUrl = (id, variant) =>
+  thumbModules[`../../assets/reel-thumbs/${id}${variant ? `-${variant}` : ""}.jpg`] || "";
+
+// Warm the browser cache with every derivative poster so the three
+// content windows paint complete on first open. Called at idle after
+// boot from os-init; failures are silent (posters just load on open).
+export function prefetchReelThumbs() {
+  try {
+    const all = [
+      ...REELS_FICR,
+      ...REELS_8BITFAZ,
+      ...REELS_PARTNERSHIPS,
+      ...REELS_FREELANCE,
+    ];
+    const seen = new Set();
+    for (const reel of all) {
+      if (seen.has(reel.id)) continue;
+      seen.add(reel.id);
+      for (const variant of ["s", "m"]) {
+        const url = thumbUrl(reel.id, variant);
+        if (url) {
+          const img = new Image();
+          img.src = url;
+        }
+      }
+    }
+  } catch {
+    /* prefetch is best-effort only */
+  }
+}
 
 // Food I Can't Read — the four reels Faz picked for My World.
 export const REELS_FICR = [
@@ -65,7 +100,7 @@ export function reelBlock(reel) {
 // `size` is the thumbnail's width/height in px (48 default); smaller rows
 // (e.g. My World's Work with me row) pass a smaller size.
 function thumbnailReelInner(reel, size = 48) {
-    const thumb = thumbUrl(reel.id);
+    const thumb = thumbUrl(reel.id, "s");
     const play = size >= 48 ? 22 : 18;
     return `
       <button type="button" class="reel-thumb" data-reel-id="${reel.id}" title="${reel.title.replace(/"/g, "&quot;")} — ${reel.date}" style="display: block; width: 100%; padding: 0; border: 2px solid #808080; background: #000; cursor: pointer; position: relative;">
@@ -96,7 +131,7 @@ export function thumbnailReelRow(reels, size = 48) {
 // full width (9:16, like the reel itself), with a big play button.
 // Used by the Partnerships stack and the Freelance grid.
 function largeThumbnailReelInner(reel) {
-    const thumb = thumbUrl(reel.id);
+    const thumb = thumbUrl(reel.id, "m");
     return `
       <button type="button" class="reel-thumb" data-reel-id="${reel.id}" title="${reel.title.replace(/"/g, "&quot;")} — ${reel.date}" style="display: block; width: 100%; padding: 0; border: 2px solid #808080; background: #000; cursor: pointer; position: relative;">
         <img src="${thumb}" alt="${reel.title.replace(/"/g, "&quot;")}" style="display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; object-position: center 30%;" loading="lazy" />
@@ -141,7 +176,7 @@ export function gridThumbnailReelBlock(reel) {
 // handler to span the full grid width for the embed, and the
 // collapse handler to restore this shape.
 function grid2x2ThumbnailReelInner(reel) {
-    const thumb = thumbUrl(reel.id);
+    const thumb = thumbUrl(reel.id, "m");
     return `
       <button type="button" class="reel-thumb" data-reel-id="${reel.id}" title="${reel.title.replace(/"/g, "&quot;")} — ${reel.date}" style="display: block; width: 100%; padding: 0; border: 2px solid #808080; background: #000; cursor: pointer; position: relative;">
         <img src="${thumb}" alt="${reel.title.replace(/"/g, "&quot;")}" style="display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; object-position: center 30%;" loading="lazy" />

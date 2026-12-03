@@ -1790,8 +1790,20 @@ You can also disable this warning by passing {iframes: {ignoreCrossOrigin: true}
       drag_pointer_x = e.clientX;
       drag_pointer_y = e.clientY;
       drag_pointer_id = e.pointerId ?? e.originalEvent?.pointerId; // originalEvent doesn't exist for triggerHandler()
+      // v15: on touch, stop the browser from treating the drag as a page
+      // scroll/gesture. touch-action:none is already set on the titlebar,
+      // but iOS Safari can still start scrolling the document from a
+      // titlebar touch in some states; preventDefault on the drag-start
+      // pointerdown closes that hole. Mouse behaviour is untouched.
+      const pointerType = e.pointerType ?? e.originalEvent?.pointerType;
+      if ((pointerType === "touch" || pointerType === "pen") && e.cancelable) {
+        e.preventDefault();
+      }
       $G.on("pointermove", update_drag);
-      $G.on("scroll", update_drag);
+      // v15: the old "scroll" -> update_drag binding is gone. Any scroll
+      // during a drag (e.g. iOS rubber-banding) repositioned the window
+      // from stale pointer coordinates, which is part of why dragging a
+      // window on a phone made the whole desktop appear to break up.
       $("body").addClass("dragging"); // for when mouse goes over an iframe
     });
     $G.on("pointerup pointercancel", (e) => {
@@ -1800,7 +1812,6 @@ You can also disable this warning by passing {iframes: {ignoreCrossOrigin: true}
         return;
       } // (allowing synthetic events to affect the drag without pointerId)
       $G.off("pointermove", update_drag);
-      $G.off("scroll", update_drag);
       $("body").removeClass("dragging");
       // $w.applyBounds(); // Windows doesn't really try to keep windows on screen
       // but you also can't really drag off of the desktop, whereas here you can drag to way outside the web page.
@@ -1919,7 +1930,9 @@ You can also disable this warning by passing {iframes: {ignoreCrossOrigin: true}
           e.preventDefault();
 
           $G.on("pointermove", handle_pointermove);
-          $G.on("scroll", update_resize); // scroll doesn't have clientX/Y, so we have to remember it
+          // v15: "scroll" -> update_resize binding removed (same reason
+          // as the drag binding above — a scroll mid-gesture must not
+          // move/resize windows from stale coordinates).
           $("body").addClass("dragging"); // for when mouse goes over an iframe
           $G.on("pointerup pointercancel", end_resize);
 

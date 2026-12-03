@@ -36,13 +36,19 @@ function setResolution(resolutionId) {
   }
 
   if (resolutionId === "fit") {
-    // document.body.classList.add("fit-mode");
-    document.body.style.height = `${window.innerHeight}px`;
-    document.body.style.minHeight = "0";
+    document.body.classList.add("fit-mode");
+    // v15: in fit mode #screen is position:fixed (see main.css), so the
+    // body no longer needs an explicit pixel height. The old code set
+    // body height = innerHeight px and re-set it on EVERY window
+    // resize — on iOS Safari the URL bar showing/hiding fires resize
+    // mid-gesture, so the whole shell (and every window's clamp math)
+    // lurched while the visitor was dragging a window.
+    document.body.style.height = "";
+    document.body.style.minHeight = "";
     screen.style.width = "100%";
     screen.style.height = "100%";
   } else {
-    // document.body.classList.remove("fit-mode");
+    document.body.classList.remove("fit-mode");
     document.body.style.height = ""; // Revert to CSS default
     document.body.style.minHeight = ""; // Revert to CSS default
     const newResolution = RESOLUTIONS[resolutionId];
@@ -73,12 +79,10 @@ function initScreenManager() {
   const savedResolution = loadResolution();
   setResolution(savedResolution);
 
-  window.addEventListener("resize", () => {
-    if (currentResolutionId === "fit") {
-      document.body.style.height = `${window.innerHeight}px`;
-      document.body.style.minHeight = "0";
-    }
-  });
+  // v15: no resize listener at all in fit mode — #screen is fixed to
+  // the viewport by CSS, so there is nothing to keep in sync when iOS
+  // Safari's URL bar shows/hides. (This listener used to rewrite the
+  // body height on every resize, cascading into every open window.)
 }
 
 export {

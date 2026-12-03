@@ -5,6 +5,7 @@ import {
     thumbnailReelBlock,
     bindThumbnailReels,
 } from '../../shared/utils/instagram-embed.js';
+import { phoneTitlebarOptions, addCloseHitArea } from '../../shared/utils/phone-close-only.js';
 
 // Faz's words, verbatim. Round 5: back to SMALL thumbnails like
 // My World — one small 48px poster under each section, expanding into
@@ -13,7 +14,7 @@ import {
 // grid was too big to read anything around it, so the sections stack
 // vertically again, each with its video small underneath.
 const freelanceContent = `
-  <div class="faz-freelance" style="padding: 12px; overflow-y: auto; height: 100%; box-sizing: border-box;">
+  <div class="faz-freelance" style="padding: 12px; overflow-y: auto; height: 100%; box-sizing: border-box; max-width: 100%; overflow-wrap: break-word;">
     <h2 style="margin: 0 0 8px; font-size: 20px; line-height: 1.3;">Freelance &amp; Creative Work</h2>
     <p style="margin: 0 0 8px;">Alongside my own content, I work as a freelance digital producer, creative consultant and presenter, collaborating with artists, individuals, brands and cultural organisations.</p>
     <p style="margin: 0 0 8px;">Here are some examples of my work.</p>
@@ -82,7 +83,11 @@ export class FreelanceWorkApp extends Application {
             outerHeight: this.height,
             resizable: this.resizable,
             icons: this.icon,
+            // v15: phone/touch only — Close button only (see
+            // phone-close-only.js). Desktop keeps all three buttons.
+            ...phoneTitlebarOptions(),
         });
+        addCloseHitArea(win);
 
         win.$content.html(freelanceContent);
         return win;

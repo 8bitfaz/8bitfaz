@@ -8,13 +8,14 @@ import {
     thumbnailReelRow,
     bindThumbnailReels,
 } from '../../shared/utils/instagram-embed.js';
+import { phoneTitlebarOptions, addCloseHitArea } from '../../shared/utils/phone-close-only.js';
 
 // Faz's words, verbatim. Videos are small clickable thumbnails that
 // expand into the full Instagram embed (see instagram-embed.js).
 const myWorldContent = `
-  <div class="faz-about" style="padding: 10px; overflow-y: auto; height: 100%; box-sizing: border-box;">
+  <div class="faz-about" style="padding: 10px; overflow-y: auto; height: 100%; box-sizing: border-box; max-width: 100%; overflow-wrap: break-word;">
     <div style="display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap;">
-      <div style="flex: 1 1 220px;">
+      <div style="flex: 1 1 220px; min-width: 0;">
         <p style="margin: 0 0 2px; line-height: 1.15;">Welcome to 8bitfaz.com. This is my space outside of social media and algorithms. A space that I own and where you can find everything I create.</p>
         <p style="margin: 0 0 2px; line-height: 1.15;">Feel free to hang about, play some games, draw on Paint, watch some videos and get to know me a little better.</p>
         <p style="margin: 0; line-height: 1.15;">I create colourful, light-hearted content centred around fun, curiosity and togetherness. My background is in media, filmmaking and illustration. Making videos is my art form and my way of expressing myself and exploring the world around me.</p>
@@ -79,7 +80,11 @@ export class AboutFazApp extends Application {
             outerHeight: this.height,
             resizable: this.resizable,
             icons: this.icon,
+            // v15: phone/touch only — Close button only (see
+            // phone-close-only.js). Desktop keeps all three buttons.
+            ...phoneTitlebarOptions(),
         });
+        addCloseHitArea(win);
 
         win.$content.html(myWorldContent);
         return win;

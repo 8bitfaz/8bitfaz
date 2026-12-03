@@ -57,6 +57,18 @@ export class NotepadEditor {
         if (this.options.win) {
             this.options.win.on('resize', this.syncPadding.bind(this));
         }
+
+        // v15: the jQuery 'resize' binding above never actually fires —
+        // os-gui's $Window does not trigger a 'resize' event on itself —
+        // so after the window was resized, shown, or gained scrollbars,
+        // the highlight overlay kept stale padding and text at line ends
+        // was clipped ("cutting out"). Observe the textarea's content
+        // box instead: it changes exactly when the padding inputs
+        // (scrollbar presence/size) change.
+        if (typeof ResizeObserver !== "undefined") {
+            this._paddingObserver = new ResizeObserver(() => this.syncPadding());
+            this._paddingObserver.observe(this.codeInput, { box: "content-box" });
+        }
     }
 
     // The "Send to Faz" bar belongs to the fresh brainstorm note only.
@@ -75,6 +87,9 @@ export class NotepadEditor {
     setValue(value) {
         this.codeInput.value = value;
         this.updateHighlight();
+        // v15: scrollbars can appear once content lands; re-measure on
+        // the next frame, when the new layout has settled.
+        requestAnimationFrame(() => this.syncPadding());
     }
 
     setLanguage(lang) {

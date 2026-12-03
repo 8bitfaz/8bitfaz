@@ -100,6 +100,14 @@ html {
     image-rendering: pixelated;
     font-smooth: never;
     cursor: var(--cursor-default);
+    /* v15: stop iOS Safari "text inflation" — it enlarges text
+       unpredictably on some loads, which pushed window text past the
+       right edge of My World / Notepad ("sometimes" cutting out). */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* v15: no rubber-band chaining — a scroll inside a window must
+       never bounce the whole desktop around. */
+    overscroll-behavior: none;
 }
 
 #screen {
@@ -111,6 +119,33 @@ html {
     transition:
         width 0.3s ease-in-out,
         height 0.3s ease-in-out;
+}
+
+/* v15 (fit mode, the default): pin the shell to the viewport. A fixed
+   #screen cannot be scrolled or rubber-banded by iOS Safari, and it
+   does not resize when the URL bar shows/hides mid-gesture — so the
+   desktop and the taskbar stay exactly where they are while a window
+   is dragged. The width/height transition is dropped here too: it
+   made the shell visibly "settle" after every viewport change. */
+body.fit-mode #screen {
+    position: fixed;
+    inset: 0;
+    transition: none;
+}
+
+/* v15: invisible enlarged touch target for the Close button of the
+   phone-only content windows (My World / Partnerships / Freelance).
+   Added by src/shared/utils/phone-close-only.js on coarse-pointer
+   devices only; the visible button is unchanged. */
+.window-close-hit-area {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 40px;
+    z-index: 9999;
+    background: transparent;
+    touch-action: none;
 }
 
 a {
@@ -129,6 +164,7 @@ body {
     align-items: center; /* Center vertically */
     min-width: 320px;
     min-height: 100vh;
+    min-height: 100dvh; /* v15: track the real visible viewport on mobile browsers */
 }
 
 body.fit-mode {
