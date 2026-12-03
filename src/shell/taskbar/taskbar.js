@@ -116,7 +116,7 @@ class Taskbar {
     return `
       <button class="start-button toggle">
         <img src="${ICONS.windows[16]}" alt="Windows Logo" loading="lazy">
-        <span class="start-button-text">Contact</span>
+        <span class="start-button-text">Links</span>
       </button>
       <div class="start-menu-wrapper">
         <!-- StartMenu content will be rendered here -->

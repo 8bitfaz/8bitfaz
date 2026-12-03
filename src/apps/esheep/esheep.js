@@ -187,6 +187,92 @@ function electricBurst(sheep) {
     requestAnimationFrame(follow);
 }
 
+// --- Tap zap sound (v16, Faz's request) --------------------------------
+// A short electric crackle-buzz, synthesised live with WebAudio — no
+// audio files. ~0.3s: band-swept white noise chopped into random
+// spikes (the crackle) over a low wobbling sawtooth (the buzz), at a
+// modest volume. The context is created/resumed inside the tap
+// gesture (pointerup) so iOS Safari allows it. Any failure is silent:
+// the visual burst must never depend on audio working.
+let zapAudioCtx = null;
+
+function playZapSound() {
+    try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!zapAudioCtx) zapAudioCtx = new AC();
+        const ctx = zapAudioCtx;
+        if (ctx.state === "suspended") {
+            const p = ctx.resume();
+            if (p && p.catch) p.catch(() => {});
+        }
+        const t0 = ctx.currentTime;
+        const DUR = 0.3;
+
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, t0);
+        master.gain.exponentialRampToValueAtTime(0.16, t0 + 0.015);
+        master.gain.exponentialRampToValueAtTime(0.001, t0 + DUR);
+        master.connect(ctx.destination);
+
+        // Crackle: white noise through a bandpass sweeping down,
+        // amplitude chopped into decaying random spikes.
+        const len = Math.max(1, Math.floor(ctx.sampleRate * DUR));
+        const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const band = ctx.createBiquadFilter();
+        band.type = "bandpass";
+        band.Q.value = 1.1;
+        band.frequency.setValueAtTime(3400, t0);
+        band.frequency.exponentialRampToValueAtTime(700, t0 + DUR);
+        const crackleGain = ctx.createGain();
+        const curve = new Float32Array(64);
+        for (let i = 0; i < curve.length; i++) {
+            const decay = 1 - i / curve.length;
+            curve[i] =
+                (Math.random() < 0.45
+                    ? 0.25 + Math.random() * 0.75
+                    : Math.random() * 0.15) * decay;
+        }
+        crackleGain.gain.setValueCurveAtTime(curve, t0, DUR);
+        noise.connect(band);
+        band.connect(crackleGain);
+        crackleGain.connect(master);
+        noise.start(t0);
+        noise.stop(t0 + DUR);
+
+        // Buzz: a low sawtooth with a wobbling pitch under the crackle.
+        const osc = ctx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(140, t0);
+        osc.frequency.linearRampToValueAtTime(90, t0 + DUR);
+        const wobble = ctx.createOscillator();
+        wobble.frequency.value = 55;
+        const wobbleGain = ctx.createGain();
+        wobbleGain.gain.value = 35;
+        wobble.connect(wobbleGain);
+        wobbleGain.connect(osc.frequency);
+        const low = ctx.createBiquadFilter();
+        low.type = "lowpass";
+        low.frequency.value = 900;
+        const buzzGain = ctx.createGain();
+        buzzGain.gain.setValueAtTime(0.5, t0);
+        buzzGain.gain.exponentialRampToValueAtTime(0.01, t0 + DUR);
+        osc.connect(low);
+        low.connect(buzzGain);
+        buzzGain.connect(master);
+        osc.start(t0);
+        wobble.start(t0);
+        osc.stop(t0 + DUR);
+        wobble.stop(t0 + DUR);
+    } catch (err) {
+        /* sound is a bonus — the burst still plays without it */
+    }
+}
+
 function addTapElectric(sheep) {
     // A tap (press + release in place, mouse or touch) makes Pikachu
     // electrify. A press that moves is a drag, not a tap: the drag
@@ -226,7 +312,10 @@ function addTapElectric(sheep) {
                 !press.moved &&
                 performance.now() - press.t <= 600;
             press = null;
-            if (wasTap) electricBurst(sheep);
+            if (wasTap) {
+                electricBurst(sheep);
+                playZapSound();
+            }
         };
         window.addEventListener("pointermove", move);
         window.addEventListener("pointerup", end);

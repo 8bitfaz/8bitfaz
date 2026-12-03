@@ -181,19 +181,20 @@ window.onload = function init() {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iBuffer);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(indices), gl.STATIC_DRAW);
 
-  // Vertex buffer
+  // Vertex buffer (DYNAMIC_DRAW: its contents are re-uploaded every
+  // rendered frame, because the morph moves every vertex)
   vBuffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
-  gl.bufferData(gl.ARRAY_BUFFER, flatten(vertices), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, flatten(vertices), gl.DYNAMIC_DRAW);
 
   vPosition = gl.getAttribLocation(program, "a_vertexPosition");
   gl.vertexAttribPointer(vPosition, 3, gl.FLOAT, false, 0, 0);
   gl.enableVertexAttribArray(vPosition);
 
-  // Normal buffer
+  // Normal buffer (DYNAMIC_DRAW, same reason as the vertex buffer)
   nBuffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, nBuffer);
-  gl.bufferData(gl.ARRAY_BUFFER, flatten(normals), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, flatten(normals), gl.DYNAMIC_DRAW);
 
   vNormal = gl.getAttribLocation( program, "a_vertexNormal" );
   gl.vertexAttribPointer(vNormal, 4, gl.FLOAT, false, 0, 0 );
@@ -207,6 +208,12 @@ window.onload = function init() {
   u_diffuseProduct = gl.getUniformLocation(program, "u_diffuseProduct");
   u_specularProduct = gl.getUniformLocation(program, "u_specularProduct");
   u_shininess = gl.getUniformLocation(program, "u_shininess");
+
+  // Projection matrix: its inputs (fov, aspect, near, far) never
+  // change after this point, so it is computed once here instead of
+  // again on every frame as the original loop did. Same matrix, same
+  // image — just without the redundant per-frame rebuild.
+  pjMatrix = perspective(perspProj.fov, perspProj.aspect, perspProj.near, perspProj.far);
 
   document.getElementById("gl-canvas").onmousedown = function () {
     if (subdiv === 13) {
@@ -223,39 +230,96 @@ window.onload = function init() {
   render();
 }
 
-var render = function() {
+// Faz (3 Dec 2026, v18): frame-rate throttle that changes nothing
+// about what is drawn or how it moves. The simulation is frame-
+// stepped, exactly as the original: each step advances `time` by
+// delta_t and moves the box by speed_x/speed_y, so the rotation, the
+// drift and the box-to-flower morph are all functions of the step
+// count. The original loop took one step per display refresh (60 or
+// even 120 steps a second), regenerating all geometry and re-
+// uploading both GPU buffers every step — a heavy sustained load.
+// This version renders at most ~30 frames a second: before each
+// rendered frame it replays the SAME 1/60s steps the original loop
+// would have taken during the elapsed wall time (two steps per frame
+// at 60Hz, keeping a sub-step remainder so the long-run rate is
+// exact), then generates the geometry and uploads the buffers ONCE.
+// The box therefore passes through the identical states at the
+// identical moments; only the intermediate redraws are skipped, and
+// the geometry/buffer work per second is halved. The vertex and
+// normal contents genuinely change on every rendered frame (the
+// morph moves every vertex), so those two uploads cannot be skipped
+// — only made half as frequent. The index buffer is untouched by
+// this: it is only ever uploaded at init and on the subdiv toggle.
+var RENDER_INTERVAL = 1000 / 30; // ms between rendered frames (~30fps)
+var STEP_INTERVAL = 1000 / 60;   // ms of wall time per original step
+var lastRenderStamp = null;
+var stepRemainder = 0;
+
+var render = function(stamp) {
+  requestAnimFrame(render);
+
+  if (typeof stamp !== "number") {
+    stamp = performance.now();
+  }
+  if (lastRenderStamp === null) {
+    // First frame: draw immediately, one step in.
+    lastRenderStamp = stamp;
+    stepRemainder = STEP_INTERVAL;
+  } else {
+    var elapsed = stamp - lastRenderStamp;
+    if (elapsed < RENDER_INTERVAL) {
+      return; // too soon for the next ~30fps frame: skip this redraw
+    }
+    lastRenderStamp = stamp;
+    stepRemainder += elapsed;
+  }
+  var steps = Math.floor(stepRemainder / STEP_INTERVAL);
+  if (steps > 6) {
+    // Long suspension (e.g. hidden tab): resume near where the
+    // original would have, without replaying a huge backlog.
+    steps = 6;
+    stepRemainder = 0;
+  } else {
+    stepRemainder -= steps * STEP_INTERVAL;
+  }
+  if (steps < 1) {
+    steps = 1;
+  }
+
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-  // Time and position calculations
-  time += delta_t
-  pos[0] += speed_x
-  pos[1] += speed_y
+  // Time and position calculations — the original per-step updates,
+  // replayed `steps` times so the trajectory is unchanged.
+  for (var step = 0; step < steps; step++) {
+    time += delta_t
+    pos[0] += speed_x
+    pos[1] += speed_y
 
-  if (Math.abs(pos[0]) > max_x) {
-    speed_x = -speed_x;
-  }
-  if (Math.abs(pos[1]) > max_y) {
-    speed_y = -speed_y;
+    if (Math.abs(pos[0]) > max_x) {
+      speed_x = -speed_x;
+    }
+    if (Math.abs(pos[1]) > max_y) {
+      speed_y = -speed_y;
+    }
   }
 
   generate_geometry(shape, time);
 
   // Vertex buffer
   gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
-  gl.bufferData(gl.ARRAY_BUFFER, flatten(vertices), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, flatten(vertices), gl.DYNAMIC_DRAW);
 
   gl.vertexAttribPointer(vPosition, 3, gl.FLOAT, false, 0, 0);
   gl.enableVertexAttribArray(vPosition);
 
   // Normal buffer
   gl.bindBuffer(gl.ARRAY_BUFFER, nBuffer);
-  gl.bufferData(gl.ARRAY_BUFFER, flatten(normals), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, flatten(normals), gl.DYNAMIC_DRAW);
 
   gl.vertexAttribPointer(vNormal, 4, gl.FLOAT, false, 0, 0 );
   gl.enableVertexAttribArray(vNormal);
 
-  // Projection Matrix
-  pjMatrix = perspective(perspProj.fov, perspProj.aspect, perspProj.near, perspProj.far);
+  // Projection Matrix (computed once at init — see note there)
   gl.uniformMatrix4fv(u_projMatrix, false, flatten(pjMatrix));
 
   // mvMatrix building
@@ -284,5 +348,5 @@ var render = function() {
 
     gl.drawElements(gl.TRIANGLES, shape.numIndices, gl.UNSIGNED_INT, 0);
   }
-  requestAnimFrame(render);
+  // (the next frame is requested at the top of render — v18)
 }

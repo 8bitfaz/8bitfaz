@@ -96,16 +96,24 @@ export function reelBlock(reel) {
     </div>`;
 }
 
+// The play mark (v16, Faz's request): just a small white triangle on
+// its own — no circle, no badge, no background. Inline SVG so it stays
+// crisp at any size, centred on the thumbnail. pointer-events: none so
+// taps land on the button exactly as before.
+function playMark(size) {
+    return `<span class="reel-play" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); line-height: 0; pointer-events: none;"><svg width="${size}" height="${size}" viewBox="0 0 16 16" aria-hidden="true"><polygon points="4,2 14,8 4,14" fill="#fff"/></svg></span>`;
+}
+
 // Inner HTML of a reel thumbnail (button + caption), without the wrapper.
 // `size` is the thumbnail's width/height in px (48 default); smaller rows
 // (e.g. My World's Work with me row) pass a smaller size.
 function thumbnailReelInner(reel, size = 48) {
     const thumb = thumbUrl(reel.id, "s");
-    const play = size >= 48 ? 22 : 18;
+    const play = size >= 48 ? 14 : 12;
     return `
       <button type="button" class="reel-thumb" data-reel-id="${reel.id}" title="${reel.title.replace(/"/g, "&quot;")} — ${reel.date}" style="display: block; width: 100%; padding: 0; border: 2px solid #808080; background: #000; cursor: pointer; position: relative;">
         <img src="${thumb}" alt="${reel.title.replace(/"/g, "&quot;")}" style="display: block; width: 100%; height: ${size}px; object-fit: cover; object-position: center 30%;" loading="lazy" />
-        <span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: ${play}px; height: ${play}px; line-height: ${play}px; text-align: center; font-size: 11px; color: #fff; background: rgba(0,0,0,0.55); border: 2px solid #fff; border-radius: 50%;">&#9654;</span>
+        ${playMark(play)}
       </button>
 `;
 }
@@ -128,14 +136,14 @@ export function thumbnailReelRow(reels, size = 48) {
 }
 
 // Inner HTML of a LARGE reel thumbnail: the full portrait poster at
-// full width (9:16, like the reel itself), with a big play button.
+// full width (9:16, like the reel itself), with the play mark.
 // Used by the Partnerships stack and the Freelance grid.
 function largeThumbnailReelInner(reel) {
     const thumb = thumbUrl(reel.id, "m");
     return `
       <button type="button" class="reel-thumb" data-reel-id="${reel.id}" title="${reel.title.replace(/"/g, "&quot;")} — ${reel.date}" style="display: block; width: 100%; padding: 0; border: 2px solid #808080; background: #000; cursor: pointer; position: relative;">
         <img src="${thumb}" alt="${reel.title.replace(/"/g, "&quot;")}" style="display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; object-position: center 30%;" loading="lazy" />
-        <span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; line-height: 44px; text-align: center; font-size: 18px; color: #fff; background: rgba(0,0,0,0.55); border: 2px solid #fff; border-radius: 50%;">&#9654;</span>
+        ${playMark(34)}
       </button>
 `;
 }
@@ -180,7 +188,7 @@ function grid2x2ThumbnailReelInner(reel) {
     return `
       <button type="button" class="reel-thumb" data-reel-id="${reel.id}" title="${reel.title.replace(/"/g, "&quot;")} — ${reel.date}" style="display: block; width: 100%; padding: 0; border: 2px solid #808080; background: #000; cursor: pointer; position: relative;">
         <img src="${thumb}" alt="${reel.title.replace(/"/g, "&quot;")}" style="display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; object-position: center 30%;" loading="lazy" />
-        <span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 36px; height: 36px; line-height: 36px; text-align: center; font-size: 15px; color: #fff; background: rgba(0,0,0,0.55); border: 2px solid #fff; border-radius: 50%;">&#9654;</span>
+        ${playMark(26)}
       </button>
 `;
 }

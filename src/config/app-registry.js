@@ -24,7 +24,10 @@ export const appRegistry = {
         id: "about-faz",
         title: "My World",
         description: "All about Faz — his world, his videos, his work.",
-        icon: ICONS.about, category: "",
+        // v16: the window/taskbar icon matches the desktop icon
+        // (ICONS.computer, as the DesktopExtension entry uses) — the
+        // old ICONS.about was the template app's info bubble.
+        icon: ICONS.computer, category: "",
         width: 640,
         height: 560,
         resizable: true,
